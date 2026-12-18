@@ -1,0 +1,1239 @@
+----------------------------------------------------------------
+GRÁFICO MANUAL FICA DE VERDADE (11/12/2026, Gilberto, 3ª vez)
+----------------------------------------------------------------
+- PEDIDO: "o gráfico ainda volta pra baixo sozinho" — testado no
+  build ao vivo anterior, a correção de emergência sustentada NÃO
+  segurou no Moto G9 (FPS real em Alto/Ultra ~10-15 sustentado
+  disparava a descida de nível por desenho).
+- CAUSA RAIZ: o engine nem sabia distinguir escolha MANUAL de
+  Auto — tratava os dois igual e o Auto FPS rebaixava qualquer um.
+- AGORA: MANUAL É ABSOLUTO. Nível clicado (Leve/Equilibrado/Alto/
+  Ultra/Realista) nunca desce sozinho, nem em emergência. Só o
+  botão Auto adapta o nível. No manual, no máximo a resolução
+  dinâmica mexe dentro do próprio nível, gentil e com piso alto
+  (0,82 suave / 0,72 emergência) para não parecer queda; sombra,
+  saturação (0,82-0,90) e recursos do nível ficam. "Em uso agora"
+  = nível escolhido (+ % dinâmica se houver).
+- MARCA DE BUILD: "grafico-fica-11-12" no topo do lobby, no
+  seletor de gráfico e no Config da partida — prova no aparelho
+  qual versão está rodando.
+- SIMULAÇÃO (60 s, FPS constante): manual Ultra e Alto a 8/10/12/
+  15 FPS FICAM no nível (escala até 72% em emergência); a 20 FPS
+  escala até 82%; a 25 FPS escala cheia. Auto continua adaptando
+  (Auto Alto a 12 FPS desce p/ Equilibrado ~12 s; Auto Equilibrado
+  a 12 FPS desce p/ Leve ~12 s).
+- TESTADO: build OK; tsc sem erros novos (só pré-existente node);
+  servidor local / 200, /health ok, /version 801b2c3051f8 (era
+  99a312da2c6e); GLBs 200 tamanhos exatos; bundle com a marca e
+  saturate(0.82..0.90).
+- FALTA: teste no celular — ver a marca grafico-fica-11-12,
+  escolher Ultra/Alto, jogar e confirmar que FICA no nível.
+
+----------------------------------------------------------------
+GRÁFICO ESCOLHIDO FICA + SATURAÇÃO VISÍVEL (11/12/2026, Gilberto)
+----------------------------------------------------------------
+- PEDIDOS: "bugo de novo os gráficos quando eu escolho eles volta
+  pra baixo DMS" + "a saturação não está no jogo" (a versão já
+  estava no ar; o problema era dentro do jogo).
+- CAUSA 1 (descia demais): o Auto FPS descia de DEGRAU após só
+  2 janelas (1 s) no piso em emergência. Simulação: Ultra a
+  15 FPS despencava até o Leve em ~5 s; Alto a 15 FPS, em ~3,5 s.
+  E recuperar o degrau exigia 50 FPS — impossível no Moto G9.
+- AGORA: a escolha FICA. FPS jogável (>= 80% do alvo, ex.: Ultra
+  a 25 FPS) não mexe em nada; fora de emergência a resolução
+  dinâmica desce devagar até um piso suave de 0,75, dentro do
+  nível escolhido; emergência continua cortando a resolução
+  rápido (sem voltar o congelamento); descer de degrau exige
+  emergência real sustentada no piso duro (< 14 FPS por 10 s ou
+  < 9 FPS por 3 s) e no máximo 1 descida a cada 25 s. Recuperação
+  do degrau alcançável (folga sustentada acima do alvo).
+  Simulação depois: Ultra a 15 FPS FICA no Ultra (escala 0,50);
+  Ultra a 25 FPS fica em escala cheia; só < 14 FPS sustentado
+  desce, um degrau por vez com 25 s de intervalo.
+- CAUSA 2 (saturação invisível): valores 0,93–0,97 sutis demais,
+  caminho software-GL apagava o filtro, preset Vibrante com sol/
+  céu fortes e verde do terreno muito vivo mascarando.
+- AGORA: saturação bem mais baixa e VISÍVEL — Leve 0,82 ·
+  Equilibrado 0,84 · Alto 0,86 · Realista 0,88 · Ultra 0,90 —
+  sempre aplicada (lobby e partida, qualquer preset compõe);
+  Vibrante tonado (sol/céu/exposição) sem remover a opção; verde
+  do terreno/copas e oceano dessaturados (natural estilo FF).
+- TESTADO: build OK; tsc sem erros novos (só o pré-existente de
+  node); servidor local / 200, /health ok, /version 99a312da2c6e
+  (era 9c811dc140ae); GLBs 200 tamanhos exatos; bundle só com
+  saturate(0.82..0.90); simulação antes/depois do Auto FPS.
+- FALTA: teste no celular — nível escolhido fica (painel "Em uso
+  agora" honesto) e cor natural visível sem ficar cinza.
+
+----------------------------------------------------------------
+SATURAÇÃO BAIXA ESTILO FREE FIRE (11/12/2026, pedido do Gilberto)
+----------------------------------------------------------------
+- PEDIDO: "Deixa a saturação baixa igual do free fire" — cores
+  naturais, sem o visual neon/vivo. Ele já tinha reclamado que a
+  saturação estava alta.
+- ANTES: Leve/Equilibrado no neutro (sem filtro), Alto 1,12,
+  Realista 1,14, Ultra 1,16 (filtro de "cores vivas").
+- AGORA (todos abaixo do neutro, lobby e partida): Leve 0,93 ·
+  Equilibrado 0,94 · Alto 0,95 · Realista 0,96 · Ultra 0,97.
+  A escada continua: Ultra/Realista mais bonitos por resolução,
+  sombra e reflexos — não mais por saturação. DPR/sombra/visão
+  não mudaram.
+- CUSTO: filtro CSS saturate() é uma matriz de cor simples na
+  composição; Leve/Equilibrado ganharam o filtro (antes não tinham)
+  para a cor baixar também no nível que ele joga no Moto G9.
+- TESTADO: build OK; tsc sem erros novos (só o pré-existente de
+  node); servidor local / 200, /health ok, /version 9c811dc140ae
+  (era 1d410acd284c); bundle só com os 5 valores novos.
+- FALTA: teste no celular do Gilberto — cor natural estilo Free
+  Fire, sem ficar apagado/cinza, e FPS do Equilibrado igual.
+
+----------------------------------------------------------------
+ESCADA DE GRÁFICOS OTIMIZADA (11/12/2026, pedido do Gilberto)
+----------------------------------------------------------------
+- PEDIDO: baixo/médio podem ficar feios para rodar; normal bonito;
+  máximo mais bonito; Ultra/Realista os mais bonitos — com
+  otimização em TODOS. O Ultra estava travando no Moto G9.
+- CAUSA DO TRAVAMENTO: no Moto G9 o Ultra desenhava DPR 2,0
+  (~1,15 milhão de pixels numa tela 800x360) + MSAA + sombra 3072,
+  e o Auto FPS esperava 10 s de carência antes de qualquer resgate;
+  depois caía direto para Equilibrado. Era travar primeiro, ajudar
+  depois.
+- ESCADA NOVA NO MOTO G9 (DPR inicial -> piso dinâmico):
+  Leve 0,46 -> 0,30, sem sombra/filtro, visão 320 m (feio e rápido);
+  Equilibrado 0,68 -> 0,42, sombra 768 PCF, sem filtro de cor;
+  Alto 1,12 -> 0,81, sombra 2048 PCFSoft, cores vivas;
+  Realista 1,34 -> 0,86, reflexos PBR/oceano, sombra 2048;
+  Ultra 1,42 -> 0,91, sombra 2560 apertada (mais fina que o Alto),
+  visão 800 m, saturação 1,16. Cada degrau é mais bonito que o de
+  baixo e cada degrau para baixo é mais leve. Aparelho forte/PC
+  mantém Ultra/Realista no máximo (DPR 2,0, sombra 3072 no Ultra).
+- SEM MSAA NO CELULAR FRACO/INTERMEDIÁRIO: o multisampling somado
+  ao DPR alto era um dos maiores custos no Adreno 610. O DPR maior
+  do Ultra compensa a nitidez. Aparelho forte/PC mantém MSAA.
+- AUTO FPS RÁPIDO: janela de 500 ms; travando de verdade, a
+  resolução dinâmica cai já ~1,1 s depois da escolha (antes: 11 s),
+  proporcional ao FPS. Alvo realista por nível (Ultra no Moto G9
+  mira 30 FPS). Só desce um degrau por vez (Ultra -> Alto ->
+  Equilibrado -> Leve) se continuar travando já no piso, e recupera
+  escala/degrau sozinho com folga. A escolha salva nunca é apagada;
+  o painel continua mostrando "Em uso agora".
+- CPU: mixer de bot longe em metade dos frames mais cedo, loot e
+  balanço de árvore/palmeira em frames alternados no celular fraco,
+  sombra atualizando menos e com câmera mais apertada no topo.
+- Arquivos alterados: perfTiers.ts, engine.ts, LobbyOverlay.tsx.
+
+----------------------------------------------------------------
+BUG DOS GRÁFICOS DA PARTIDA (11/12/2026, vídeo do Gilberto)
+----------------------------------------------------------------
+- O QUE ELE VIU: no painel Config & HUD, trocar a Qualidade
+  Gráfica (Real/Ultra/Alto/Médio/Leve) e a Taxa de Quadros não
+  mudava nada na cena, e o contador ficava em exatamente 20 FPS
+  o vídeo inteiro, até no Leve.
+- CAUSAS ACHADAS (3, somadas):
+  1. CONTADOR MENTIROSO: o FPS somava o dt travado em 0,05 s —
+     qualquer frame mais lento que 50 ms contava como 50 ms, então
+     o contador NUNCA descia de exatamente 20 (o real era ~13).
+     Agora conta frames em janela de 500 ms de relógio: mostra o
+     FPS de verdade, inclusive abaixo de 20.
+  2. AUTO FPS DERRUBAVA A ESCOLHA EM ~1 s: clicar em Ultra/Real/
+     Alto aplicava, mas com FPS < 20 o degrade rebaixava para
+     Equilibrado na primeira janela e a escala dinâmica caía até
+     DPR ~0,50 — o mesmo piso do Leve. Todos os níveis convergiam
+     para a mesma cena borrada. E reclicar na mesma qualidade não
+     reaplicava (a escolha "não mudou"). Agora: escolha manual
+     aplica na hora (inclusive reclicar), vale por 10 s sem
+     degrade, e o painel mostra "Em uso agora: X" com a resolução
+     dinâmica — se o Auto FPS baixar depois, ele diz, sem fingir.
+  3. LEVE NÃO ERA MAIS LEVE: o piso de DPR 0,5 travava o Leve no
+     mesmo custo de pixel do Equilibrado degradado, e desligar a
+     sombra (Equilibrado→Leve) não recompilava os materiais — o
+     shader continuava pagando sombra. Piso agora 0,34 (Leve
+     começa em 0,50 e pode descer sob carga) e ligar/desligar
+     sombra recompila de verdade.
+- SISTEMA ÚNICO DE QUALIDADE: lobby e partida agora têm os mesmos
+  nomes e opções — Leve / Equilibrado / Alto / Ultra / Realista
+  (+ Auto no lobby). O "Real" da partida virou Realista e entrou
+  no lobby também; o "Médio" virou Equilibrado nos dois lugares.
+- OTIMIZAÇÃO (custo fixo de CPU, vale para todos os níveis):
+  bots mortos não animam mais; bot longe do nível (Leve 120 m,
+  Equilibrado 170 m, Alto 240 m, Ultra/Realista 300 m; mira ADS
+  dobra) não desenha nem anima; mixer de bot a +70 m roda em
+  metade dos frames; matrizes do mundo estático congeladas
+  (casas/terreno/estradas/instanciados/loot — o Three recalculava
+  milhares por frame); balanço de árvore só perto (Leve 55 m);
+  HUD React a ~9 Hz na partida; minimapa com camada estática em
+  cache. Nenhum nível ficou mais feio: o Leve começa na mesma
+  resolução de antes, só pode descer mais quando o aparelho sofre.
+- Arquivos alterados: perfTiers.ts, engine.ts, App.tsx,
+  GameHud.tsx, LobbyOverlay.tsx, Minimap.tsx.
+
+----------------------------------------------------------------
+CHAT DE VOZ SEM MATAR O SOM + MIRA SEM ÍMÃ (11/12/2026, Gilberto)
+----------------------------------------------------------------
+- CHAT DE VOZ NÃO TIRA MAIS O SOM DO JOGO: a captura do microfone
+  agora é crua (sem cancelamento de eco/supressão/ganho automático).
+  Com esses filtros ligados o Android tratava como chamada de voz e
+  abaixava/desviava o som do jogo — parecia mudo. Desligar a voz
+  agora solta o microfone de verdade (antes a captura ficava viva e
+  o som continuava morto), e o som do jogo é retomado ao ligar e ao
+  desligar a voz. Troca aceita: com colega real no alto-falante pode
+  dar um pouco de eco.
+- MIRA SEM ÍMÃ: a bala vai para onde a mira aponta. Antes o servidor
+  aceitava acerto com até 1,8 m de erro de lado e 2,2 m na vertical
+  (tiro longe do NPC ainda acertava — "a mira gruda nele") e nem
+  testava parede (bala atravessava a casa e acertava o bot atrás).
+  Agora só acerta no corpo (raio ~0,55 m, altura real em pé/
+  agachado), parede bloqueia o tiro e o gelo continua bloqueando.
+- Arquivos alterados: voiceCall.ts, audio.ts, lobbyMusic.ts,
+  engine.ts, server.js.
+
+----------------------------------------------------------------
+ULTRA BONITO + HUD DO CARRO + PERSONAGEM VISÍVEL + NPC SÓLIDO
+(11/12/2026, pedidos do Gilberto)
+----------------------------------------------------------------
+- ULTRA AGORA É O GRÁFICO MAIS BONITO: botão Ultra no seletor do
+  lobby (Leve/Equilibrado/Alto/Ultra/Auto) e a escolha fica salva
+  exata (antes Ultra voltava para Alto ao reabrir). Ultra desenha em
+  resolução cheia (DPR até 2,0), sombra 3072 PCFSoft (antes era 1024,
+  pior que o Alto!), alcance de visão 800 m, partículas 1,25x,
+  saturação 1,16, anisotropia 8, exposição/iluminação mais vivas.
+  Leve/Equilibrado/Alto não mudaram — Moto G9 continua no
+  Equilibrado por padrão. Obs.: o MSAA só liga ao reabrir o jogo com
+  Ultra salvo (limite do WebGL); o resto aplica na hora.
+- HUD DO CARRO estilo jogo de tiro mobile (visual original Apex):
+  ao entrar no carro aparecem pedais ACELERAR e FREIO/RÉ, botões de
+  direção ESQ/DIR, FREIO DE MÃO e SAIR, com velocímetro km/h e HP do
+  carro. Joystick e HUD de arma somem dirigindo e voltam ao sair.
+  Multitoque: acelerar e virar ao mesmo tempo funciona.
+- PERSONAGEM VISÍVEL NO CARRO: o personagem aparece sentado no banco
+  do motorista, mãos no volante, acompanhando o carro nas curvas
+  (antes ele sumia dentro do carro). Ao sair, volta ao normal.
+- NPC NÃO ATRAVESSA PAREDE (pedido repetido — levado a sério):
+  investigação achou os vazamentos que sobraram: o bot atravessava o
+  GELO (barricada) e os CARROS estacionados (sem colisor para ele),
+  o desenho do NPC cortava a esquina da parede na interpolação, o
+  carro do jogador não tinha colisão no servidor, e caixas/barris
+  não eram sólidos. Tudo corrigido: bot anda em subpassos com
+  colisão de parede+gelo+carro, o cliente nunca desenha o NPC dentro
+  da parede, carro bate na parede, caixa/barril sólidos. Simulação
+  nos 2 mapas: ~357 mil amostras do servidor + 720 mil frames do
+  cliente = 0 penetrações.
+- Arquivos alterados: perfTiers.ts, App.tsx, LobbyOverlay.tsx,
+  engine.ts, MobileControls.tsx, GameHud.tsx, models.ts, server.js,
+  worldData.ts, terrain.js.
+
+----------------------------------------------------------------
+SELETOR DE GRÁFICOS DO LOBBY + GELO NOVO (11/12/2026, pedido do Gilberto)
+----------------------------------------------------------------
+- BUG CORRIGIDO: clicar para mudar a qualidade dos gráficos no lobby
+  não pegava — voltava sozinho para o "normal" (Equilibrado). Causa:
+  o ajuste automático de qualidade (auto-degrade) rodava TAMBÉM no
+  lobby, media o FPS do menu e rebaixava o nível, sobrescrevendo a
+  escolha. Agora o ajuste automático só atua DENTRO da partida; a
+  qualidade escolhida no lobby fica salva e aplicada, inclusive ao
+  fechar e reabrir o jogo. Se a partida rebaixar por travamento,
+  voltar ao lobby restaura a escolha original.
+- LOBBY MAIS NÍTIDO: no lobby o jogo desenha na resolução cheia do
+  nível (Equilibrado 0,95, como antes da otimização) e a sombra do
+  diorama ficou mais fina. Na partida continua tudo otimizado
+  (Equilibrado ~0,74) para não travar.
+- GELO NOVO: textura da barricada redesenhada — 7 cristais grandes
+  sobre gradiente azul de geleira, sem deformação (canvas 384x480 na
+  proporção do painel), selo APEX DROP BR pequeno aparecendo 1 vez só,
+  crista/espinhos de cristal facetado. Gelo Mestre agora é obsidiana
+  quase preta com veias de brasa vermelha. HP/colisão iguais.
+- Arquivos alterados: engine.ts, App.tsx, LobbyOverlay.tsx,
+  textures.ts, models.ts.
+
+----------------------------------------------------------------
+SÓ 3 PERSONAGENS NO OPERADOR (11/12/2026, pedido do Gilberto)
+----------------------------------------------------------------
+- No Operador ficam SÓ os 3 humanos realistas: Paraquedista (padrão),
+  Médica de Combate e Soldado de Infantaria. Rogue, Soldado (Mixamo),
+  Bárbaro e Mago SAÍRAM da lista — os arquivos GLB deles continuam no
+  GitHub, mas ninguém mais usa (nem jogador, nem bot).
+- Os BOTS agora são um dos 3 humanos, sorteado em cada partida
+  (server.js). Antes todos os bots eram Rogue.
+- Personagem Mestre (Passe nível 30): NÃO troca mais para o Rogue.
+  Vestir o Mestre agora aplica o visual Mestre no humano escolhido:
+  emblema APEX DROP BR no peito + botas pretas de sola vermelha.
+  Sem caveira/coroa — o humano tem rosto real.
+- O Rogue também NÃO carrega mais no arranque (menos 3,6 MB na
+  rajada de GLBs do início). Seleção salva de um personagem removido
+  vira Paraquedista sozinha (migração em protocol.ts, App.tsx,
+  engine.ts e server.js).
+- Arquivos alterados: LobbyOverlay.tsx, battlePass.ts, models.ts,
+  engine.ts, protocol.ts, App.tsx, server.js.
+
+----------------------------------------------------------------
+SOLDADO DE INFANTARIA + BASE AÉREA + QUEDA NA TERRA (10/12/2026)
+----------------------------------------------------------------
+- SOLDADO DE INFANTARIA é a TERCEIRA opção no Operador (arquivo enviado
+  pelo Gilberto). Paraquedista continua o PADRÃO; Médica de Combate é a
+  segunda opção. (11/12/2026: Rogue, Soldado, Bárbaro e Mago saíram do
+  Operador — ver o topo deste LEIA-ME; os bots agora são os 3 humanos.)
+- Fonte: vinish.dev — "Free Soldier 3D Models",
+  https://vinish.dev/free-3d-models/soldiers
+  (infantry-soldier.glb). Licença CC BY 4.0 — exige crédito ao autor,
+  que está no rodapé do lobby:
+    "Infantry Soldier" by vinish.dev (https://vinish.dev/free-3d-models/),
+    CC BY 4.0
+- Arquivo OBRIGATÓRIO no GitHub (sem ele o personagem não aparece e o
+  lobby mostra o aviso vermelho com o nome do arquivo):
+  public/char-infantry.glb (1.522.552 bytes).
+- O Soldado tem 17 ossos e só os clips Idle/Walk/Run. Mira/agachar/
+  atirar/pular/morrer são procedurais, igual ao Paraquedista e à Médica.
+- BASE AÉREA (Aeroporto Militar) é um marco novo nos DOIS mapas: norte
+  da Ilha Aurora (50, -180) e sul do Cânion Rubro (-60, 180). Pátio
+  aberto de 90x90 m com pista, 2 hangares, torre de controle (10 m),
+  5 jatos, avião de carga, 2 abrigos, tanques e caminhões.
+- Fonte: vinish.dev — "Military Airfield",
+  https://vinish.dev/free-3d-models/
+  (military-airfield.glb). Licença CC BY 4.0 — crédito no rodapé do
+  lobby: "Military Airfield" by vinish.dev, CC BY 4.0.
+- Arquivo OBRIGATÓRIO no GitHub (sem ele fica só o pátio procedural
+  com laje e pista — o jogo não trava, mas o aeroporto não aparece):
+  public/military-airfield.glb (6.995.200 bytes).
+- Os hangares e abrigos são blocos sólidos (não dá para entrar neles —
+  a porta do hangar é só visual); o loot fica no pátio aberto entre as
+  construções: M416, AWM, medkit, colete, gelo, munição e Mira 4x em
+  cada mapa. A Base Aérea NÃO bloqueia a visão dos bots (pátio aberto)
+  e NÃO protege da zona vermelha (céu aberto).
+- QUEDA NA TERRA (pedido do Gilberto: "cair na Terra porque tá caindo
+  na água"): jogador e bots agora nascem e pousam SÓ em terra. Antes o
+  ponto inicial era sorteado em qualquer lugar da rota do avião (que
+  cruza o mar) e o alvo dos bots podia cair na água (o quadrado ±170
+  tem ~20% de água na Ilha; a Ilha tem baías que entram até r ~40 e o
+  Cânion tem o canal do oásis). Agora: o spawn no céu só aceita ponto
+  de terra; o alvo de pouso dos bots só aceita terra; se o bot passar
+  sobre a água no caminho, ele desvia para a terra mais próxima; e o
+  jogador não voa para o mar durante a queda (só na queda — depois de
+  pousar, andar até a água e nadar continua liberado). O airdrop
+  também cai em terra. O avião continua passando ~14 s, a queda é a
+  ~90 m, o paraquedas abre ~20 m e a descida leva ~7 s, como antes.
+
+----------------------------------------------------------------
+PARAQUEDISTA (PADRÃO) + MÉDICA DE COMBATE — VINESH.DEV, CC BY 4.0
+(10/12/2026, escolha do Gilberto na página de prévia)
+----------------------------------------------------------------
+- PARAQUEDISTA é o personagem PADRÃO novo; MÉDICA DE COMBATE é a
+  segunda opção no Operador. (11/12/2026: Rogue, Soldado, Bárbaro e
+  Mago saíram do Operador — ver o topo deste LEIA-ME.)
+- Fonte: vinish.dev — "Free Soldier 3D Models",
+  https://vinish.dev/free-3d-models/soldiers
+  (paratrooper.glb e combat-medic.glb). Licença CC BY 4.0 — exige
+  crédito ao autor, que está no rodapé do lobby:
+    "Paratrooper" by vinish.dev (https://vinish.dev/free-3d-models/),
+    CC BY 4.0
+    "Combat Medic" by vinish.dev (https://vinish.dev/free-3d-models/),
+    CC BY 4.0
+- Arquivos OBRIGATÓRIOS no GitHub (sem eles o personagem não aparece
+  e o lobby mostra o aviso vermelho com o nome do arquivo):
+  public/char-paratrooper.glb (1.558.272 bytes) e
+  public/char-medic.glb (1.538.100 bytes).
+- Os dois têm 17 ossos e só os clips Idle/Walk/Run (0 NaN nos tracks,
+  verificado). Mira/agachar/atirar/pular/paraquedas são procedurais
+  (models.ts, kind 'vinish'); mirar/atirar/agachar/morrer com clip de
+  verdade entram depois via Mixamo, como já combinado com o Gilberto.
+- Personagem Mestre (Passe nível 30): desde 11/12/2026 o visual
+  Mestre veste o humano escolhido (emblema no peito + botas) — não
+  troca mais para o Rogue (ver o topo deste LEIA-ME).
+- Se o GLB do Paraquedista/Médica faltar, o jogo mostra o aviso
+  vermelho no lobby com o nome do arquivo (mesmo padrão do Rogue).
+
+----------------------------------------------------------------
+MERGE FINAL (10/12/2026) — DESIGNS DO GITHUB + GELO/HUD/MIRAS JUNTOS
+----------------------------------------------------------------
+- Os dois pacotes (A: armas/carros/estruturas/humano realista; B: gelo
+  cristal, Leve mais leve, Config/Sair/microfone, armas estilo Free
+  Fire, minimapa redondo, miras 1x-6x + AWM 8x, mapa maior) foram
+  mesclados por hunks sobre o zip de 70 arquivos, sem perder nada de
+  nenhum dos dois. Mapa final: Ilha Aurora 43 casas, Cânion Rubro 36
+  casas, loot 175/148, raio 250 m.
+- CORREÇÃO DE LOOT DO CÂNON (merge final): o servidor só tinha o loot
+  da Ilha (LOOT_DEFS) — no Cânion aparecia o loot da Ilha nas
+  coordenadas erradas. Agora o servidor tem CANYON_LOOT_DEFS (148
+  loots cloot_*) e escolhe a lista pelo mapId da sala; altura do chão,
+  linha de visão dos bots e patrulha de loot também passaram a usar o
+  mapa certo. Na Ilha nada mudou (mesmo comportamento de antes).
+- Arquivos que mudaram neste merge final (15): App.tsx, GameHud.tsx,
+  KillOverlay.tsx, Minimap.tsx, MobileControls.tsx, ScopeOverlay.tsx,
+  perfTiers.ts, textures.ts, engine.ts, models.ts, protocol.ts,
+  server.js, worldData.ts, terrain.js (regenerado do worldData final),
+  LEIA-ME.txt. Nenhum GLB novo (os 15 do pacote A já estavam no zip).
+  Comandos no Render iguais: Build `npm install --include=dev &&
+  npm run build`, Start `npm start`. Um Manual Deploy no fim.
+- Testado: build OK, / 200, /health ok, /version 931d85ecf8db,
+  vitória Solo #1/31 +45 PR na Ilha E no Cânion (30 abates cada),
+  mãos vazias na queda, 45 miras na Ilha e 39 no Cânion, esportivo
+  e caminhonete nos dois mapas. O visual (humano, armas, carros,
+  casas, gelo cristal) só confirma jogando no celular do Gilberto.
+
+----------------------------------------------------------------
+DESIGNS DO GITHUB: ARMAS, CARROS, ESTRUTURAS, PERSONAGENS E
+ANIMAÇÕES REALISTAS DO HUMANO (09/12/2026)
+----------------------------------------------------------------
+- ARMAS DE VERDADE (Quaternius "50-lowpoly-guns" via
+  Touhid-HZ/shooter-asset-library, GitHub, CC0 1.0): um modelo 3D
+  real por arma — M416 = assaultrifle-1, AKM = assaultrifle-2,
+  AWM = sniperrifle-1, SPAS-12 = shotgun-1, Vector =
+  submachinegun-1, P18C = pistol-1. Aparecem na mão do personagem
+  e no chão como loot (só quando a skin é "clássica"; skins
+  compradas — dourada, ártica etc. — continuam com o modelo
+  procedural, para não sumirem). Se o GLB falhar, volta o modelo
+  procedural (não trava o jogo).
+- CARROS NOVOS (Kenney Car Kit, CC0): sedan, SUV, caminhonete e
+  esportivo substituem os caminhões Kenney antigos nos tipos sedan/
+  suv e entram como 2 tipos novos (sport "Esportivo GT" 12,2 m/s,
+  pickup "Caminhonete" 10,6 m/s, 560 HP). Jipe e moto continuam os
+  de antes. O arquivo public/Textures/colormap.png é OBRIGATÓRIO
+  (sem ele os carros ficam brancos). 2 veículos novos no mapa:
+  esportivo no centro da ilha (40, 26) e caminhonete no norte
+  (-30, -40); no cânion, esportivo (40, -10) e caminhonete
+  (-60, 30).
+- ESTRUTURAS NOVAS (procedural, no estilo dos kits Kenney City
+  Kits / KayKit City Builder Bits / Quaternius Ultimate Buildings,
+  todos CC0 — NÃO são GLB, os pacotes GLB são pesados demais e não
+  têm colisor pronto): Farmácia, Quartel de Bombeiros, Igreja e
+  Torre de Rádio na Ilha Aurora; Farmácia, Bombeiros e Igreja no
+  Cânion Rubro. Cada uma com detalhe próprio (cruz verde, porta de
+  garagem vermelha, torre de sino, mastro com luz). Loot novo
+  dentro delas (+10 na ilha, +6 no cânion).
+- PERSONAGENS (opções no Operador — o padrão AGORA é o Paraquedista,
+  vinish.dev CC BY 4.0, escolha do Gilberto na prévia em 10/12/2026;
+  ver o topo deste LEIA-ME): Soldado humano realista (char-human.glb,
+  MakeHuman/MPFB 2, CC0 — homem de 1,99 m, pele/rosto realista, terno
+  tático preto pintado na textura), Bárbaro e Mago (KayKit Character
+  Pack Adventures, CC0, ESTILIZADOS low-poly — NÃO são os humanos
+  novos, só opções extras). (11/12/2026: Soldado, Bárbaro, Mago e
+  Rogue saíram do Operador e dos bots — ver o topo deste LEIA-ME.)
+  Se o arquivo do personagem escolhido faltar, o jogo usa
+  o personagem antigo e o lobby avisa qual arquivo falta.
+- ANIMAÇÕES REALISTAS DO HUMANO (Mixamo, Adobe — dataset
+  tanish434/Mixamo-Animations-Characters no Hugging Face, espelho
+  da biblioteca Mixamo; GRÁTIS para uso em jogos, NÃO é CC0):
+  retargetadas para o rig MakeHuman e exportadas em
+  public/char-human-anims.glb (10 clips, ~1,4 MB — OBRIGATÓRIO
+  subir): rifle_idle (parado segurando o fuzil), aim (mirar),
+  shoot (atirar), reload (recarregar), crouch_idle e crouch_walk
+  (agachado parado/andando), jump (pular), fall (cair), dodge
+  (desviar/rolar) e death (morrer). A textura do humano ESTÁ
+  presente e válida (PNG 1024² embutido no GLB — o aviso
+  "map:false" só aparece no Node, no navegador carrega normal).
+  Sem o char-human-anims.glb o humano fica só com idle/walk/run/
+  wave do vsim e a mira/agachar ficam procedurais (não trava).
+  Death está no arquivo mas o jogo esconde o corpo ao morrer —
+  a animação de morte ainda não aparece na tela (falta manter o
+  corpo visível ~3 s após a morte; mudança no engine, pendente).
+- Arquivos novos (OBRIGATÓRIOS subir): public/char-human.glb,
+  public/char-human-anims.glb, public/char-barbarian.glb,
+  public/char-mage.glb, public/weapon-rifle-m416.glb,
+  public/weapon-rifle-akm.glb, public/weapon-sniper-awm.glb,
+  public/weapon-shotgun-spas12.glb, public/weapon-smg-vector.glb,
+  public/weapon-pistol-p18c.glb, public/vehicle-sedan.glb,
+  public/vehicle-suv.glb, public/vehicle-pickup.glb,
+  public/vehicle-sport.glb, public/Textures/colormap.png.
+  Arquivos alterados: models.ts, engine.ts, protocol.ts,
+  worldData.ts, terrain.js, server.js, structures.ts,
+  LobbyOverlay.tsx, LEIA-ME.txt.
+NOVO 2026-12-09 — GELO NOVO (CRISTAL) + OTIMIZAÇÃO COMPLETA
+--------------------------------------------------------------------------------
+- GELO NOVO (a pedido do Gilberto — o gelo antigo era "feioso"): a parede
+  de gelo agora é CRISTAL de verdade, não mais um painel chapado com um
+  banner gigante de texto. Textura nova desenhada por código: facetas de
+  cristal (azul profundo embaixo, claro no topo), rachaduras, geada na
+  base e brilhos — inspirada em modelos CC0 de cristal de gelo do GitHub
+  ("Ice Crystal Cluster" no 3DAssets.dev e "Crystal Pack" do iPoly3D).
+  O nome APEX DROP BR continua, mas só num selo pequeno no topo. A foto
+  /apex-drop-ice.jpg NÃO é mais colada no gelo (era ela que deixava o
+  gelo com cara de cartaz); o arquivo continua no jogo como miniatura do
+  mapa no lobby. A parede ganhou crista dentada de cristal no topo,
+  espinhos laterais e blocos de gelo na base. O Gelo Mestre (Passe Nv. 15)
+  continua preto/vermelho, com brasa — mesmo desenho novo, paleta Mestre.
+  Mecânica NÃO mudou: 150 de vida, bloqueia tiro e visão, bots colocam
+  do mesmo jeito, mesma colisão.
+- OTIMIZAÇÃO COMPLETA (por cima dos níveis Leve/Equilibrado/Alto, que
+  continuam): o gelo agora reaproveita geometrias e materiais (antes cada
+  gelo criava 10 geometrias + 4 materiais novos — até 24 gelos = 240
+  geometrias + 96 materiais no meio da partida; agora é quase zero).
+  MSAA (antisserrilhamento) DESLIGADO no nível Leve — é um dos custos
+  mais caros no celular fraco; Médio e Alto mantêm (o Moto G9 é
+  Equilibrado e continua com MSAA). O jogo também não cria mais vetores
+  novos a cada tiro/acerto (menos lixo para o coletor de lixo).
+- OTIMIZAÇÃO PESADA — LEVE MUITO LEVE (reforço do Gilberto: "não travar
+  em nenhum celular"): o Leve agora desenha só ~1/4 dos pixels da tela
+  (resolução 0,50 × DPR 0,55), partículas 0,20×, visão 350 m com névoa
+  2×, props escondidos além de 45 m e LOOT escondido além de 70 m (só o
+  desenho some — pegar loot, minimapa e o aviso "perto" continuam; no
+  Médio o loot some além de 120 m; no Alto nada some). O mundo agora é
+  construído em pedaços (8 casas por quadro): abrir o jogo e entrar na
+  partida não congelam mais a tela — o chão aparece na hora e as casas
+  surgem em ~5 quadros, durante o skydive. No fim da construção, os
+  shaders são pré-compilados (warmup), então a primeira luta não dá
+  aquela travada de compilação. O que mais pesa no celular continua
+  sendo os 31 personagens (cada boneco procedural tem muitas partes) —
+  a solução de verdade para isso é subir o public/rogue-hooded.glb no
+  GitHub (o Rogue é 1 modelo só, bem mais leve que o boneco procedural).
+  Sem ele, o jogo usa o boneco procedural. Não deu para esconder as
+  casas distantes no Leve (a névoa não cobre o suficiente e elas iam
+  aparecer/sumir na cara do jogador) — por isso o corte foi no loot,
+  nos props, nas partículas e na resolução, que não aparecem na tela.
+  Arquivos que mudaram: textures.ts, models.ts, engine.ts, App.tsx,
+  perfTiers.ts, LEIA-ME.txt. Nenhum arquivo novo. Comandos no Render
+  iguais: Build `npm install --include=dev && npm run build`, Start
+  `npm start`. A fluidez de verdade só confirma jogando no celular dele
+  (o teste aqui foi de servidor: partida Solo, 31 jogadores, queda de
+  ~7 s, 9,8 snapshots/s, ~21 KB por snapshot, gelo normal e Mestre
+  aparecendo na partida com 150 de vida máxima).
+
+NOVO 2026-12-09 — QUEDA SEM AVIÃO + MAIS CASAS + DESEMPENHO (LEVE / EQUILIBRADO / ALTO)
+--------------------------------------------------------------------------------
+- QUEDA SEM FASE DE AVIÃO (a pedido do Gilberto — a parte de dentro do avião
+  estava muito bugada): quando a partida começa, o avião vermelho passa
+  voando sobre o mapa (só visual) e jogador + bots JÁ começam em queda livre
+  no céu (skydive, 90 m), espalhados ao longo da rota do avião. Paraquedas
+  abre SOZINHO aos ~20 m do chão e a descida leva ~7 s (igual ao Ilha Zero
+  dele). NÃO tem mais botão PULAR, nem câmera/pose de dentro do avião.
+  Abertura manual do paraquedas continua (Espaço / botão PARAQUEDAS no
+  celular). Airdrop de suprimento continua (avião passa aos ~60 s e ~150 s
+  e solta a caixa). Zona, loot, bots, vitória e recompensa não mudaram.
+- MAIS CASAS (2ª leva, procedurais, sem arquivo novo): Ilha Aurora 21 → 31
+  casas (+10: Vila do Norte, Torre do Farol, Loja Nordeste, Cabana Leste,
+  Galpão Oeste, Posto Sul, Vila Sudeste, Torre Noroeste, Quartel Central,
+  Torre Sudeste) e Cânion Rubro 17 → 25 (+8). Loot: Ilha 73 → 96, Cânion
+  61 → 79, dentro das casas novas. Tudo no chão (pads achatados, sem
+  flutuar), com colisão. terrain.js foi refeito junto — É OBRIGATÓRIO subir
+  junto com worldData.ts, senão as casas novas não assentam no chão.
+- DESEMPENHO (o jogo estava muito lagado no Moto G9 dele): 3 níveis —
+  LEVE (celular fraco: sem sombras, partículas 0,35×, resolução 0,55),
+  EQUILIBRADO / MÉDIO (Moto G9, Snapdragon 662, 4 GB, Adreno 610: sombras
+  1024, partículas 0,70×, resolução 0,78) e ALTO (celular forte: sombras
+  2048, partículas 0,90×, resolução 0,90). O jogo DETECTA sozinho o nível
+  certo pelo processador/RAM/GPU do aparelho (Moto G9 = Equilibrado) e
+  desce sozinho um nível se o FPS cair na partida. Dá para escolher manual
+  no lobby (Leve / Equilibrado / Alto / Auto) e a escolha fica salva no
+  navegador. O gráfico vívido continua no Médio e no Alto. Geometrias e
+  materiais de armas e loots agora são reaproveitados (menos peso na GPU).
+  FPS real só confirma jogando no celular dele.
+
+NOVO 2026-12-09 — RANQUEADA APEX DROP BR + BLUSA MESTRE + ITENS DO PASSE MESTRE
+--------------------------------------------------------------------------------
+- RANQUEADA APEX DROP BR (Temporada 01, contra bots): 7 patentes — Bronze,
+  Prata, Ouro, Platina, Diamante, Mestre (1500 PR) e Lenda (1800+ PR), com
+  divisões I/II/III (100 PR cada) e piso de patente (não cai de patente).
+  Pontos por partida: 1º +30, 2º-3º +22, 4º-5º +17, 6º-10º +12, 11º-15º +8,
+  16º-20º +4, 21º-25º 0, 26º+ -6; +2 por abate (máx. +10); vitória +5.
+  Bronze/Prata nunca perdem ponto. O selo da patente fica no topo do lobby
+  (clique abre o painel) e o resultado aparece no lobby e na tela de vitória.
+- BLUSA APEX DROP BR: desbloqueia GRÁTIS ao alcançar o Mestre (1500 PR) e
+  veste na hora. Camisa de time PRETA COM VERMELHO, manga curta, sem capuz,
+  igual à imagem do Gilberto: listras de garra, emblema do "A" com asas e a
+  palavra MESTRE no peito (nada em inglês). Na Loja aparece travada até lá
+  ("Mestre · faltam X PR"). Nunca é vendida.
+- PASSE MESTRE (Passe Ruptura, trilha premium): Gelo Mestre (Nv. 15),
+  Paraquedas Mestre (Nv. 25) e Personagem Mestre (Nv. 30, ceifador de capuz
+  preto/vermelho com caveira, olhos vermelhos e coroa). Eles substituem os
+  prêmios antigos da trilha premium nesses níveis (+200 Dimas, +250 Dimas e
+  o Rifle Ruptura Violeta — o rifle agora pode ser comprado na Loja por
+  400 Dimas). Trilha grátis não mudou. Para equipar: gelo na seleção de gelo
+  do Operador, paraquedas em "Paraquedas Equipado" e personagem no botão
+  "Vestir Mestre" do Operador.
+
+NOVO 2026-12-09 — CONSERTO DO LOBBY HORRÍVEL (operador escondido, imagens quebradas, textos cortados)
+--------------------------------------------------------------------------------
+O lobby v2 já estava no ar, mas estava feio/quebrado de verdade. Consertado sem
+redesenhar nada (a SALA DE ESPERA continua igual):
+- OPERADOR VISÍVEL: no PC ele fica no vão livre entre a sala e a coluna da
+  direita (câmera ajustada: projeta a ~57% da largura, cabeça 31% / pés 68%);
+  no celular o palco 3D é uma faixa transparente de 54dvh no TOPO, antes da
+  sala, com o corpo inteiro (paisagem 900x450: cabeça 35% / pés 65%; retrato
+  390x844: cabeça 27% / pés 58%). Eventos e Recompensas saíram de cima dele.
+- AVISO DO ROGUE: continua existindo (o rogue-hooded.glb AINDA falta no
+  GitHub), mas agora é uma faixa fina de uma linha com X para fechar — não
+  mais uma banda vermelha dominando a tela.
+- IMAGENS: logo agora é /apex-drop-br-512.png e a miniatura do mapa é
+  /apex-drop-ice.jpg (os dois existem em public/); se faltarem no GitHub, a
+  imagem some e fica um texto ("APEX DROP BR" / "ILHA AURORA") — nunca mais
+  ícone quebrado nem texto vazando do cartão.
+- TEXTOS: "1/1 na sala" e "Reseta em 06:31:37" com espaço (antes grudados);
+  "Operador", "Passe Ruptura · Temp. 01", recompensas e a descrição do modo
+  não cortam mais ("…"); título da música padrão encurtado ("Zona de Ruptura").
+- LAYOUT: sala com 470 px e sem esticar (sem espaço morto embaixo do JOGAR
+  ONLINE), canvas sem o object-fit que deixava faixa preta na lateral.
+- CENÁRIO: dirigível baixado para o quadro (antes o centro dele ficava a 2%
+  do topo, invisível; agora a ~23% da altura, com deriva menor); caixas e
+  sacos de areia apoiados no chão (antes flutuavam); "H" gigante do helipad
+  removido do piso (concreto escuro liso); 2 árvores a mais à direita.
+- CORES: "LOBBY v2 · GitHub" aparece SÓ na barra superior (antes 3x); ESTOU
+  PRONTO, música e cartões sem ciano/roxo/laranja brigando — o único destaque
+  amarelo é o JOGAR ONLINE.
+SÓ MUDAM 3 arquivos + este LEIA-ME: LobbyOverlay.tsx, engine.ts e
+lobbyMusicTypes.ts — subir os 3 e fazer Manual Deploy. O teste final do visual
+é no celular do Gilberto.
+
+NOVO 2026-12-09 — LOBBY v2 (sistema de sala pesquisado no GitHub)
+--------------------------------------------------------------------------------
+O lobby foi refeito do zero porque o Gilberto disse que estava horrível e que
+não tinha mudado nada. Agora a tela do lobby é uma SALA DE ESPERA, inspirada
+em sistemas de lobby do GitHub (polytopia-clone: sala + código + lista de
+jogadores + pronto; Interview-Battle: lobby ao vivo com all_ready; Stronghold-
+Protocol: room.create/join/ready/seats) — só a estrutura foi aproveitada, nada
+de arte/marca de outro jogo foi copiado.
+O que mudou de cara: no topo aparece "LOBBY v2 · GitHub" — se não aparecer, o lobby novo ainda não
+está no ar. A sala mostra o código para copiar, os slots da equipe (você
+como líder + bots companheiros com PRONTO ✓), o botão ESTOU PRONTO, os modos
+Solo/2v2/3v3/4v4, o mapa Ilha Aurora e o botão JOGAR ONLINE. Loja, Skins,
+Amigos, Operador e Sala abrem como janela por cima da sala; Eventos e
+Recompensas Diárias ficam do lado. Nada foi removido: Configuração
+(Sensibilidade, Gráfico, HUD Mobile, Teclado, Bluetooth), Dono, Baixar ZIP,
+música, Ouro/Dimas e Missões continuam onde estavam.
+SÓ MUDA O LobbyOverlay.tsx — subir ele e fazer Manual Deploy.
+
+NOVO 2026-12-09 — LOBBY REALISTA COMO NA IMAGEM DE REFERÊNCIA (hangar, dirigível, operador de moletom)
+--------------------------------------------------------------------------------
+O lobby agora parece com a imagem que o Gilberto mandou ("Realista"):
+- CENÁRIO 3D: plataforma redonda com ANEL VERDE brilhante e pulsante sob o
+  operador, piso escuro brilhante (estilo asfalto molhado), HANGAR ao fundo com
+  faixas de neon verde e um mural de paraquedas branco/verde, caixas
+  amarelo/preto, TORRE DE VIGIA e árvores ao longe, e um DIRIGÍVEL no céu com
+  "APEX DROP BR" escrito no lado. Tudo desenhado/modelado por código com os
+  modelos do jogo — nada copiado do Free Fire (só o estilo/layout da imagem).
+- OPERADOR: o Rogue continua o mesmo (capuz, capa, mesmas animações), mas o
+  traje ficou preto (moletom/capa/calça escuros) e ganhou boné preto de costas,
+  máscara preta, emblema de paraquedas verde no peito e tênis brancos com
+  detalhe verde. O rifle continua na mão direita e o gelo na esquerda. Se o
+  rogue-hooded.glb não estiver no GitHub, aparece o operador procedural com o
+  mesmo visual escuro (boné + máscara + verde).
+- MENU (igual à imagem): ESQUERDA: LOJA, SKINS, AMIGOS, PASSE e, logo abaixo,
+  Sala, Operador e Missões; CONFIGURAÇÕES no fim da coluna esquerda (e continua
+  no topo). DIREITA: EVENTOS (baú dourado, abre o Passe), RECOMPENSAS DIÁRIAS
+  (relógio até a meia-noite + botão Resgatar +10 Dimas, o mesmo bônus de antes),
+  cartão BATTLE ROYALE — Ilha Aurora (o mapa do jogo) e botão grande amarelo
+  "JOGAR ONLINE »". Nada foi removido: Sala, modos Solo/2v2/3v3/4v4, Minha
+  Equipe + ESTOU PRONTO, Operador, Missões, Configuração (sensibilidade,
+  gráfico, HUD Mobile, teclado, Bluetooth), Dono, Baixar ZIP e música continuam.
+- O MAPA DA PARTIDA NÃO MUDOU (Ilha Aurora e Cânion Rubro iguais, mesmo
+  terreno, colisões, loot e 30 bots) — só o cenário do lobby mudou.
+Testado: build OK, / 200, /health ok, partida Solo 31 jogadores, snapshots
+10,0/s, avião -> queda -> paraquedas -> pouso. O visual final precisa do teste
+no celular do Gilberto (não dá para ver o 3D daqui).
+
+CORREÇÃO 2026-12-09 — LOBBY FEIO / SOBREPOSTO NO CELULAR (deitado)
+--------------------------------------------------------------------------------
+O lobby novo estava sobreposto no celular do Gilberto (print ao vivo): o topo
+com 11 botões quebrava em 2 linhas, o painel da Sala ficava espremido e cortava
+o texto, e o aviso vermelho do Rogue cobria o meio da tela. Arrumado só no
+LobbyOverlay.tsx:
+- Topo em 1 linha só: no celular ficam só logo, Ouro, Dimas e Configuração.
+  Passe, Missões, Dono, Baixar ZIP e Música só aparecem no PC (telas lg+) —
+  Dono e Baixar ZIP agora ficam DENTRO do painel Configuração, e Passe/Missões
+  já existem no menu da esquerda. Nada foi removido.
+- Layout em 3 colunas (menu / conteúdo / Jogar) só no PC (lg+). No celular o
+  lobby rola a página inteira: menu em linha no topo, Jogar + modos, depois o
+  painel — nada espremido, nada cortado.
+- Aviso do Rogue: fino, 1 linha, com X para fechar na sessão.
+- Grades da Sala (FPS e Gráficos) quebram em 2-3 colunas no celular.
+Só o LobbyOverlay.tsx mudou. Testado: build OK, Dupla 32 jogadores, 9,97
+snapshots/s, pouso aos 12,5 s.
+
+NOVO 2026-12-09 — LAYOUT DO LOBBY COMO O GILBERTO PEDIU (menu à esquerda, jogar à direita, configuração no topo)
+--------------------------------------------------------------------------------
+- ESQUERDA: menu vertical com Loja, Sala, Amigos, Passe e Skins (nessa ordem) + Operador e Missões logo abaixo. Nada foi tirado: tudo que existia continua.
+- DIREITA: botão grande "Jogar Online" + modos Solo, 2v2, 3v3 e 4v4 (Solo 31, Dupla 32, Trio 30, Esquadrão 32 jogadores) + Minha Equipe com ESTOU PRONTO.
+- CANTO SUPERIOR DIREITO: botão "Configuração" com Sensibilidade (mouse), Gráfico (qualidade + FPS), HUD Mobile, Configurar Teclado e Configurar Controle Bluetooth (NOVO).
+- Skins: menu da esquerda abre as skins que a Loja já vende (armas e gelo) num só lugar — nenhuma skin nova nem moeda nova.
+- CONTROLE BLUETOOTH: pareie o controle (Xbox, PlayStation ou genérico) no Bluetooth do celular/PC e jogue com ele — analógico esquerdo move, direito mira, RT atira, LT mira, botões configuráveis no painel. Sensibilidade e zona morta ajustáveis.
+- CORREÇÃO: o arquivo LobbyOverlay.tsx restaurado tinha um aviso do Rogue solto fora do lugar (fora do componente) que poderia quebrar o lobby ao carregar — o aviso voltou para dentro do lobby, no lugar certo.
+
+REVERSÃO 2026-12-09 — ABAS DO VÍDEO REMOVIDAS DO APEX DROP
+As abas Principal/Correio/Menu/Eventos/Chat eram do outro jogo (Universo Chat) e foram tiradas do Apex Drop por pedido do Gilberto. O lobby do Apex Drop voltou ao de antes: abas Sala, Amigos, Operador, Loja, Passe Ruptura e Missões, com Minha Equipe + ESTOU PRONTO, seletor de time e o aviso do Rogue. Só o LobbyOverlay.tsx mudou nesta reversão.
+
+NOVO 2026-12-09 — PERSONAGEM NOVO: ROGUE DE CAPUZ (troca do Knight)
+--------------------------------------------------------------------------------
+O personagem mudou DE VERDADE desta vez: saiu o Knight (capacete com
+crista + capa vermelha) e entrou o Rogue de capuz — capuz escuro cobrindo
+a cabeça, capa escura, roupa escura de couro/tecido, um operador furtivo.
+Fonte: GitHub KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0,
+personagem "Rogue_Hooded", licença CC0 (livre). Mesmo esqueleto e mesmas
+animações do Knight, por isso anda, corre, mira, atira, pula, desliza e
+dança na vitória do mesmo jeito. O Knight foi REMOVIDO dos zips.
+POR QUE O KNIGHT "NUNCA TROCOU" ANTES: o knight.glb não tinha sido subido
+no GitHub, e o jogo caía no personagem antigo EM SILÊNCIO. Agora a falha
+é ALTA: se o rogue-hooded.glb faltar, aparece um aviso vermelho no lobby
+("Personagem novo não carregou — suba o arquivo...") e um erro no console.
+PARA O PERSONAGEM NOVO APARECER É OBRIGATÓRIO subir public/rogue-hooded.glb
+(3,6 MB) junto com models.ts, engine.ts, App.tsx e LobbyOverlay.tsx, e
+APAGAR public/knight.glb e public/soldier.glb do GitHub. Sem o .glb, o
+personagem NÃO muda. Depois: Manual Deploy.
+
+NOVO 2026-12-09 — MAIS CONSTRUÇÕES NO MAPA + 30 BOTS EM TODOS OS MODOS
+--------------------------------------------------------------------------------
+1) MAIS CONSTRUÇÕES (Ilha Aurora 7 -> 21 casas, Cânion Rubro 7 -> 17):
+   Torres de Vigia (altas, 7 m, com antena), Lojas/Mercados, Posto de
+   gasolina, Galpões, Vilas, Cabanas, Quartel e Muros em Ruínas — espalhados
+   pela ilha e pelo cânion, fora das estradas, com loot dentro (armas,
+   medkit, colete, gelo). As casas usam o mesmo sistema procedural de antes
+   (nada de arquivo 3D novo para baixar): pesquisados no GitHub os kits
+   CC0 Kenney City Kit (Suburban/Commercial/Industrial), KayKit City
+   Builder Bits e Quaternius Ultimate Buildings — os tipos novos (torre,
+   loja, posto) são inspirados neles, mas feitos com o construtor procedural
+   do jogo para não pesar no celular fraco e não quebrar as colisões.
+   Paredes, tiros e telhados continuam bloqueando como antes; nada flutua
+   (o chão é achatado embaixo de cada casa nova, igual às antigas).
+   O diorama do lobby não mostra o mapa (só o heliponto + SUV), então as
+   casas novas aparecem DENTRO da partida.
+2) 30 BOTS EM TODOS OS MODOS (antes só o Solo tinha 30; Dupla tinha 3,
+   Trio 5, Esquadrão 7):
+   Solo = você + 30 bots (31 jogadores, todos contra todos);
+   Dupla = 16 times de 2 (você + 31 bots = 32 jogadores);
+   Trio = 10 times de 3 (você + 29 bots = 30 jogadores);
+   Esquadrão = 8 times de 4 (você + 31 bots = 32 jogadores).
+   Seu time é o T0 (você + bots companheiros); os outros times são T1...
+   Vitória = ÚLTIMO TIME EM PÉ: se você morrer mas seu time sobreviver,
+   você ainda ganha (o banner mostra "ÚLTIMO TIME EM PÉ"). Sem fogo
+   amigo, e continua no máximo 3 bots atacando você por vez.
+   O seletor de modo no lobby agora mostra 16x2 / 10x3 / 8x4 e o contador
+   de vivos no HUD mostra o total novo (ex.: 32).
+3) TESTADO AQUI (local, 2026-12-09): build OK; servidor PORT=10000 com
+   / 200 e /health ok; teste WebSocket nos 4 modos — contagens certas
+   (Solo 31, Dupla 32, Trio 30, Esquadrão 32), times certos (Dupla 16x2,
+   Trio 10x3, Esquadrão 8x4), avião + pulo + pouso (~12,5 s), snapshots
+   a ~10 Hz com ~20-23 KB, tick médio do servidor ~0,5-0,75 ms (igual a
+   antes, não pesou). Partida longa em Esquadrão terminou em derrota
+   (time do jogador eliminado, 8 bots vivos, 112 s) e vitória SOLO
+   confirmada: jogador de teste matou os 30 bots (winnerName + 250 ouro
+   + 40 Dimas) em 41 s.
+   O teste final do visual (casas novas no mapa) é no seu celular.
+Arquivos que mudaram nesta atualização: worldData.ts, terrain.js
+(gerado de novo a partir do worldData.ts — OBRIGATÓRIO subir junto),
+structures.ts, server.js, protocol.ts, engine.ts, App.tsx,
+LobbyOverlay.tsx, VictoryOverlay.tsx. Nenhum arquivo novo. Comandos no
+Render iguais: Build `npm install --include=dev && npm run build`,
+Start `npm start`.
+
+NOVO 2026-12-09 — PULO DO AVIÃO CONSERTADO + AVIÃO DE VERDADE + LOBBY NOVO
+--------------------------------------------------------------------------------
+1) PULO DO AVIÃO CONSERTADO (era o bug que travava você no avião): o servidor
+   jogava você para fora sozinho no fim da rota (~14 s), mas o jogo mandava
+   "ainda estou no avião" a cada 50 ms e o servidor voltava você para dentro
+   — você ficava preso no avião para sempre. Agora o servidor só deixa a
+   fase andar para frente (avião -> queda -> paraquedas -> chão) e o jogo
+   acompanha o pulo automático. Testado: pulo manual aos 3 s e pulo
+   automático aos 14 s, nos modos Solo e Esquadrão 4v4, até o pouso.
+2) BOTÃO PULAR GRANDE NO CELULAR: antes, durante o avião, não existia
+   botão de pulo na área do polegar — só um botão minúsculo no topo da
+   tela. Agora tem um botão PULAR grande no canto inferior direito (onde
+   fica o botão de pulo normal) + o botão do altímetro maior. No PC,
+   continua Espaço.
+3) AVIÃO DE VERDADE: o avião não é mais um helicóptero reaproveitado.
+   Agora é um avião comercial de verdade (airplane.glb, Poly by Google,
+   CC BY 3.0, via GitHub RR0/UfoAtHome), com fuselagem, asas, cauda e
+   motores. Se o arquivo não estiver no GitHub, o jogo usa um avião
+   procedural novo (bem melhor que o helicóptero). Arquivo novo:
+   public/airplane.glb (231 KB) — PRECISA SUBIR JUNTO.
+4) LOBBY NOVO (mais espaçoso e bonito, mesma identidade gelo/ciano +
+   âmbar): painel maior, mais respiro entre as seções, abas maiores.
+   NOVO sistema de lobby (GitHub: UNOWebGame, solid-journey,
+   Brunnenkraut): painel "Minha Equipe" na aba Sala com os slots do seu
+   time (você + bots companheiros, todos com "PRONTO"), botão
+   "ESTOU PRONTO" (check-in, salvo no navegador) que destaca o botão de
+   jogar, e botão "Copiar" do código da sala. Nada foi removido: Sala,
+   Amigos, Operador, Loja, Passe Ruptura, Missões, música, Dono e ZIP
+   continuam iguais.
+5) PERSONAGEM KNIGHT — VERIFICADO: o jogo USA o Knight (knight.glb) no
+   lobby, nos jogadores e nos bots, assim que o arquivo carrega. Se o
+   arquivo NÃO estiver no GitHub, o jogo volta sozinho para o personagem
+   procedural antigo — por isso parece que "não trocou". PARA O KNIGHT
+   APARECER, TEM QUE SUBIR: public/knight.glb + models.ts + engine.ts,
+   APAGAR public/soldier.glb do GitHub e fazer Manual Deploy. O jogo
+   agora tenta carregar o knight.glb de novo 6 s depois de abrir, caso
+   o upload ainda estivesse propagando.
+Arquivos que mudaram nesta atualização: server.js, engine.ts, models.ts,
+GameHud.tsx, MobileControls.tsx, LobbyOverlay.tsx + public/airplane.glb
+(novo). Comandos no Render iguais: Build `npm install --include=dev &&
+npm run build`, Start `npm start`.
+
+NOVO 2026-12-09 — BARULHO DE TIRO REALISTA (gravações reais, CC0)
+----------------------------------------------------------------------
+Os tiros não são mais som sintetizado: agora são GRAVAÇÕES REAIS de
+armas de fogo, do GitHub (efoltyn/gta6, assets/audio/guns/, CC0 1.0,
+originais da FreeFirearmsSFXLibrary de buddingmonkey). Um som por arma:
+  P18C -> pistola Walther PPQ | M416 -> fuzil AR-15 | AKM -> AK-47
+  Vector -> submetralhadora Carl Gustav M45 | SPAS-12 -> escopeta Mossberg
+  AWM -> sniper Mosin-Nagant | tiros de longe usam o tiro distante abafado.
+Os arquivos ficam em public/audio/ (7 arquivos, ~141 KB no total) e são
+carregados em segundo plano quando o jogo abre; se algum não carregar,
+o jogo volta sozinho para o som sintetizado antigo, sem travar. O botão
+de mudo continua funcionando para os tiros. Arquivos que mudaram nesta
+atualização: audio.ts + public/audio/*.m4a (7 arquivos). Comandos no
+Render iguais: Build `npm install --include=dev && npm run build`,
+Start `npm start`.
+
+NOVO 2026-12-09 — MODOS 2v2 / 3v3 / 4v4 + AVIÃO COM PARAQUEDAS + AIRDROP
+----------------------------------------------------------------------
+1) MODO DE EQUIPE (lobby, aba Sala, logo acima do botão de jogar):
+   Solo / Dupla 2v2 / Trio 3v3 / Esquadrão 4v4. A escolha fica salva
+   no navegador. 2v2 = você + 1 bot companheiro contra 2 bots inimigos;
+   3v3 = você + 2 contra 3; 4v4 = você + 3 contra 4. O Solo continua
+   1 + 30 bots, como antes.
+2) SEM FOGO AMIGO: os bots do seu time não atiram em você nem entre
+   eles, e os seus tiros não acertam companheiro. Vitória = matar todo
+   o time inimigo (se um companheiro morrer, o time ainda ganha).
+   Derrota = todo o seu time morto. Se você morrer mas o time vencer,
+   a vitória conta para você também.
+3) AVIÃO COM PARAQUEDAS: a partida começa dentro do avião, que cruza
+   o mapa a 90 m de altura em ~14 s. Aperte ESPAÇO (PC) ou o botão
+   PULAR (celular, e no altímetro no meio da tela) para saltar; se não
+   pular, o avião joga você para fora no fim da rota. Queda livre ->
+   paraquedas abre sozinho aos 28 m -> pouso. Não dá para atirar dentro
+   do avião nem durante a queda. Os bots pulam em horas diferentes e
+   pousam espalhados pelo mapa.
+4) AIRDROP: aos ~60 s e ~150 s de partida um avião de suprimento cruza
+   o mapa e solta uma caixa de paraquedas (aviso no feed de chamadas:
+   "Airdrop a caminho! Avião de suprimento no céu!"). A caixa cai,
+   pousa e fica no chão: chegue perto (menos de 6 m) e use "Abrir
+   Airdrop Tático" — ganha AWM + 10 cristais + Colete Nv.3 + Capacete
+   Nv.2 + 2 placas de armadura + 1 kit médico.
+Arquivos que mudaram nesta atualização: server.js, protocol.ts,
+engine.ts, App.tsx, LobbyOverlay.tsx, GameHud.tsx. Comandos no
+Render iguais: Build `npm install --include=dev && npm run build`,
+Start `npm start`.
+
+NOVO 2026-12-08 — CELULAR FRACO + SATURAÇÃO ESTILO FORTNITE + CARROS DO GITHUB + PERSONAGEM NOVO
+-----------------------------------------------------------------------------------------------
+1) CELULAR FRACO (modo Leve de verdade): o jogo detecta celular fraco (toque + até 4 núcleos,
+   até 4 GB de RAM ou tela pequena) e já começa em qualidade Leve. No Leve: resolução 0,55
+   (era 0,66), DPR base 0,60 (era 0,72, piso 0,50), distância de visão 420 m (era 650 m),
+   nevoeiro 1,6x mais denso, partículas 35% (era 100%), e a otimização automática pode cair
+   até 0,50 (era 0,68) e cai mais rápido. Nos outros modos quase nada muda (Médio: partículas
+   70%, resto igual). Dá para subir a qualidade no lobby quando quiser.
+2) SATURAÇÃO ESTILO FORTNITE (menos saturado, mais limpo): exposição inicial 1,38 -> 1,05,
+   exposição dos climas 1,12/1,14/1,16/1,10 -> 1,00/1,02/1,03/0,98, sol -15% (3,25 -> 2,80
+   no meio-dia), luz do céu -10%, filtro saturate(0,86) no canvas (só com GPU real; no
+   celular sem GPU o filtro é pulado para não perder FPS). Não ficou cinza: só tirou o
+   exagero das cores.
+3) CARROS DO GITHUB (Kenney, licença CC0, grátis): caminhão vermelho, caminhão verde,
+   caminhão amarelo e moto — modelos 3D reais no lugar dos carros procedurais. Os 5 veículos
+   do mapa usam eles: SUV = caminhão vermelho, sedan = caminhão amarelo, jipe = caminhão
+   verde, buggy (2x) = moto. Dirigir, colisão e zona não mudam. Arquivos novos em public/:
+   vehicle-truck-red.glb, vehicle-truck-green.glb, vehicle-truck-yellow.glb,
+   vehicle-motorcycle.glb (~380 KB no total).
+4) PERSONAGEM NOVO (Knight, KayKit Character Pack: Adventurers, GitHub, licença CC0):
+   o Soldier.glb antigo foi REMOVIDO (não é mais usado nem está no zip). O novo é um
+   cavaleiro estilizado limpo, tipo Fortnite: cabeça grande, capacete com crista, capa
+   vermelha, armadura — cores originais, sem tingir de preto. Esqueleto KayKit com 41 ossos
+   e animações próprias (andar, correr, mirar, atirar, pular, esquivar, comemorar). O
+   personagem procedural antigo continua só como reserva automática se o GLB falhar.
+   Arquivo novo em public/: knight.glb (3,5 MB).
+Arquivos que mudaram: models.ts, engine.ts, App.tsx, server.js (só um comentário),
+public/knight.glb, public/vehicle-truck-*.glb, public/vehicle-motorcycle.glb.
+REMOVIDO: public/soldier.glb (apagar do GitHub também — se ficar lá, não faz mal,
+só ocupa espaço; o jogo não usa mais). Comandos no Render iguais: Build
+`npm install --include=dev && npm run build`, Start `npm start`.
+Testado localmente: build OK; / = 200, /health ok, /knight.glb e os 4 veículos 200;
+partida WebSocket: welcome 31 jogadores (30 bots), snapshots 9,9/s, 5 veículos,
+tiro com acerto confirmado (13 acertos em 40 tiros mirados), respawn OK. O visual
+(saturação, Knight, carros) ainda precisa do teste do Gilberto no celular/PC.
+
+NOVO 2026-12-08 — ATUALIZACAO AUTOMATICA DO JOGO
+-------------------------------------------------
+O jogo agora avisa sozinho quando sai uma versao nova — era o problema
+de antes: o site ficava mostrando o deploy antigo e o jogador tinha que
+adivinhar que precisava atualizar / dar Manual Deploy / hard-refresh.
+Como funciona:
+- Servidor: GET /version devolve o identificador do build que esta no ar.
+  E um hash do conteudo do jogo (dist/ + server.js + terrain.js): muda
+  em TODO deploy com codigo novo, e NAO muda so porque o servidor
+  reiniciou (o Render reinicia instancias gratis quando dormem — se
+  fosse a hora de inicio, o jogo pediria atualizacao toda hora a toa).
+  Nao precisa de nenhuma chave/env nova. Se o Render definir BUILD_ID
+  ou RENDER_GIT_COMMIT, esse valor e usado no lugar do hash.
+- Cliente: o jogo confere /version a cada 60 s. Se a versao mudar,
+  aparece no LOBBY o aviso "Nova atualizacao disponivel!" com o botao
+  "Atualizar agora" — e a pagina recarrega sozinha em 10 s se voce
+  nao clicar (botao "Depois" adia, sem recarregar). Na PARTIDA nada
+  acontece: o aviso e a contagem so valem no lobby, para nao
+  interromper o jogo no meio. Suas configuracoes do lobby (nome, sala,
+  aparencia, loja) ficam salvas no navegador, entao o reload nao perde nada.
+- Cache: o index.html agora e servido sempre com no-cache (ele e que
+  aponta para os arquivos do build novo); os arquivos com hash no nome
+  (/assets/*.js) continuam em cache por 1 ano; soldier.glb e imagens
+  da pasta public/ vao com no-cache, para a versao nova nao ficar
+  escondida no cache do navegador.
+IMPORTANTE: isso NAO tira o Manual Deploy do Render. A versao nova so
+existe depois que voce sobe os arquivos no GitHub e faz o Manual Deploy.
+O que muda e que, depois que o deploy novo esta no ar, os jogadores
+RECEBEM a atualizacao sozinhos no lobby, sem precisar adivinhar.
+Arquivos que mudaram: server.js, App.tsx (na versao com pastas: server.js,
+src/App.tsx). Comandos no Render iguais: Build `npm install --include=dev
+&& npm run build`, Start `npm start`.
+Testado localmente: build OK nas duas versoes; /version = 200 com hash
+(igual ao reiniciar o mesmo build, diferente ao mudar o codigo);
+index.html no-cache, /assets/* immutable 1 ano, /soldier.glb no-cache;
+partida WebSocket: welcome 31 jogadores, snapshots 10,0/s, vitoria +
+250 ouro + 40 Dimas OK.
+
+NOVO 2026-12-08 — BUG DO TIRO ATRAVÉS DO GELO CORRIGIDO
+--------------------------------------------------------
+Bug: o tiro atravessava a barricada de gelo como se ela não existisse
+e acertava quem estava atrás — o gelo tinha 150 de HP mas nunca tomava
+dano nenhum, e os bots também atiravam através dele. Agora o gelo é
+cobertura de verdade, estilo Free Fire:
+- O tiro que bate no gelo PRIMEIRO acerta o GELO (dano base da arma:
+  M416 tira 25, quebra em 6 tiros; AWM tira 88, quebra em 2). Quem
+  atirou vê o hitmarker e o número de dano no gelo; o gelo mostra a
+  barra de HP caindo e some com efeito de quebrar quando chega a 0.
+  Só depois do gelo quebrado o tiro passa e acerta quem estava atrás.
+- Um tiro por CIMA do gelo (pulando) ou pela LATERAL acerta quem está
+  atrás normalmente — o bloqueio é pelo raio cruzar a parede de gelo
+  (largura 3 m, altura 2,2 m), não por "ter gelo perto".
+- Os bots também respeitam o gelo: não enxergam nem atiram em quem
+  está atrás de uma barricada; quando perdem a visão, perseguem ou
+  desistem e procuram outro alvo. O tiro do bot que bate no gelo tira
+  vida do gelo em vez de ferir quem está atrás.
+- O gelo do bot continua igual: quando o bot leva dano e fica com 70
+  de vida ou menos, ele levanta o gelo na frente e se agacha atrás.
+- Arquivo que mudou: SÓ o server.js. Nenhum arquivo do cliente mudou.
+  Comandos do Render não mudam: Build `npm install --include=dev &&
+  npm run build`, Start `npm start`.
+
+NOVO 2026-12-08 — PERSONAGEM 3D DO GITHUB (ESQUELETO + ANIMAÇÕES)
+----------------------------------------------------------------
+O personagem agora é um modelo 3D de verdade, pesquisado no GitHub, no
+lugar do boneco montado com caixas/cilindros do código:
+- Fonte: three.js, examples/models/gltf/Soldier.glb — modelo "Vanguard"
+  do Quaternius Ultimate Animated Character Pack, licença CC0 1.0
+  (domínio público, uso comercial livre). Página do pack:
+  https://quaternius.com/packs/ultimatedanimatedcharacter.html
+- Arquivo NOVO: public/soldier.glb (2,1 MB) — TEM QUE SUBIR ELE TAMBÉM.
+  Vai para dist/ no build e é servido em /soldier.glb.
+- Esqueleto Mixamo (49 ossos: quadril, coluna, cabeça, braços, pernas,
+  joelhos, mãos), 1,83 m de altura, animações embutidas: Idle, Walk, Run.
+  O jogo toca o clip certo (parado/andando/correndo) e soma os movimentos
+  de agachar, mirar, atirar, pular, deslizar, nadar, paraquedas e vitória.
+- Visual preto tático: a textura original do soldado é bege/deserto com
+  listras vermelhas — o jogo escurece ela para preto tático (cor do
+  uniforme × 0,38) e o visor fica ciano, no tema gelo. A arma continua
+  sendo o fuzil do jogo, preso na mão direita do esqueleto.
+- O boneco procedural antigo continua no código como esqueleto invisível
+  e como FALLBACK: se o soldier.glb não carregar (sem internet, arquivo
+  faltando), o jogo volta sozinho para o boneco antigo — não trava nada.
+- Arquivos que mudaram: public/soldier.glb (NOVO), models.ts, engine.ts.
+  server.js NÃO mudou. Lobby, movimento, tiro, HUD e bots não mudaram.
+
+NOVO 2026-12-08 — MODELAGEM DE GELO DO GILBERTO NO JOGO
+--------------------------------------------------------
+A imagem que o Gilberto mandou (bloco de gelo azul "APEX DROP BR" com
+coroa e paraquedas) agora esta no jogo como imagem mesmo — NAO e um
+modelo 3D reconstruido, e a imagem usada como textura/logo:
+- Arquivo NOVO: public/apex-drop-ice.jpg (416 KB) — vai para dist/
+  no build e e servido em /apex-drop-ice.jpg. TEM QUE SUBIR ELE TAMBEM.
+- Barricada de gelo: a parede de gelo (sua E a que os bots levantam
+  quando levam dano) agora mostra a imagem do gelo APEX DROP BR na
+  frente, no lugar da textura procedural antiga (que continua como
+  fallback se a imagem nao carregar). As outras cores de gelo
+  (rubi, ouro, etc.) nao mudaram.
+- Lobby: o logo de texto do lobby foi trocado pela imagem do gelo
+  APEX DROP BR no topo do lobby.
+- Nao existe outro modelo de gelo no mapa (estruturas sao casas,
+  arvores, etc.), entao a barricada e o logo sao os lugares onde a
+  imagem aparece.
+Arquivos que mudaram por causa do gelo: public/apex-drop-ice.jpg (NOVO),
+textures.ts, LobbyOverlay.tsx.
+
+NOVO 2026-12-08 — OTIMIZACAO (MENOS LAG) + ATAQUE COORDENADO + GELO DO BOT
+--------------------------------------------------------------------------
+O jogo estava lagado porque cada snapshot do servidor tinha ~57 KB
+(10 por segundo = ~570 KB/s por jogador): cada bot vinha com ~25 campos
+internos da IA + a aparencia completa repetida 10x/s + o loot inteiro
+(64 itens) mesmo sem nada mudar. Agora o snapshot tem ~21-25 KB
+(-57%): so vao os campos do jogo, numeros arredondados, aparencia so no
+1o snapshot e loot so quando muda (pegou um item). O tick do servidor
+roda em ~1 ms de media (max ~5 ms) com 30 bots, 10 Hz mantidos.
+No cliente, o HUD ja era limitado a ~13x/s; o loot e a arma do boneco
+agora usam cache em vez de recriar a cada snapshot.
+Comandos no Render iguais: Build `npm install --include=dev && npm run build`, Start `npm start`.
+
+ATAQUE COORDENADO: quando um bot te ve E atira, os bots perto (ate 45 m)
+entram junto — no MAXIMO 3 bots atirando em voce por vez (antes era 1,
+agora sao ate 3, mas nunca os 30). Se voce quebrar a linha de visao ou
+se afastar, eles desistem e voltam a patrulhar/lutar entre si.
+Dano e precisao contra voce NAO mudaram (3–6, 0,35/0,20/0,10).
+Atencao: parado no aberto voce agora toma mais pressao — nos testes,
+parado 60 s voce quase morreu ou morreu; andando, agachando e usando
+cobertura voce toma bem menos. E pressao, nao morte instantanea.
+
+GELO DO BOT: quando um bot leva dano e fica machucado (HP 70 ou menos),
+ele levanta uma barricada de gelo entre ele e quem atirou, e se abaixa
+atras dela. Limites: no maximo 2 gelos por bot por partida, 12 s entre
+um e outro, no maximo 24 paredes de gelo na partida inteira (para o
+jogo nao encher de gelo e nao pesar). O gelo do bot aparece no jogo
+igual ao seu — da para atirar nele e quebrar.
+Testado localmente: build OK, HTTP / 200, /health ok, snapshots 10,0/s,
+snapshot medio 21-25 KB (era 57 KB), tick medio ~1 ms; parado 60 s:
+ate 3 bots atirando em voce ao mesmo tempo (nunca mais que 3), gelo
+apareceu no snapshot depois que os bots levaram dano (ate 24 paredes);
+matando os 30 bots: vitoria + 250 ouro + 40 Dimas OK.
+Arquivos que mudaram desta vez: server.js, engine.ts, protocol.ts.
+Suba pelo menos estes 3 (o server.js sozinho NAO basta desta vez,
+porque o engine.ts/protocol.ts mudaram junto).
+
+NOVO 2026-12-08 — 30 BOTS, BOTS LUTAM ENTRE SI, TIRO MAIS RAPIDO
+-----------------------------------------------------------------
+So mudou o server.js desta vez — SUBA SO ELE (mais Manual Deploy).
+- Agora sao 30 bots (voce + 30 = 31 na partida), em 6 grupos de 5
+  perto dos pontos de loot. Os bots lutam ENTRE SI: cada bot ataca
+  o inimigo vivo mais proximo (voce ou outro bot), por isso o numero
+  de vivos cai sozinho durante a partida — mecanica "nearest living
+  enemy" do js13k-battlegrounds no GitHub + FFA do coworld-battle-royale.
+- Voce NAO e focado por todos: continua SO 1 bot atacando voce por
+  vez; os outros 29 lutam entre si. Se um bot te atirar, ele revida
+  na hora quando voce atira nele (nao fica parado apanhando).
+- Tiro mais rapido e esperto: bot reage em 0,5–1 s (era 1,5–3 s),
+  rajadas a cada 2,5–4,5 s (era 5–8 s), primeiro tiro da rajada nao
+  erra sempre (chance pela metade), e o bot troca de alvo rapido
+  quando o alvo dele morre. Dano e precisao contra VOCE nao subiram:
+  continua 3–6 de dano e 0,35/0,20/0,10.
+- Contra outro bot o dano e x3 e a precisao e maior, senao o duelo
+  nunca terminava. Bots fora da zona agora andam para o centro
+  em vez de morrer parados.
+- Vitoria: matar o ultimo bot vivo (mesmo que os outros tenham se
+  matado entre si) = 250 ouro + 40 Dimas. Jogar de novo recomeca
+  com 30 bots novos.
+Testado localmente: welcome com 31 jogadores, snapshots 10,0/s,
+em 90 s parado: 14 mortes bot-vs-bot (a primeira aos 16 s), 3 mortes
+por zona, no maximo 1 bot atirando em voce por vez, primeiro tiro
+em voce aos 9,3 s; jogador parado tomou 75 de dano em 90 s e
+sobreviveu com 25 de HP (andando/agachado toma bem menos);
+matando os bots restantes: vitoria + recompensa OK.
+Arquivo desta atualizacao: SO o server.js. Comandos no Render iguais:
+Build `npm install --include=dev && npm run build`, Start `npm start`.
+
+APEX DROP BR — VERSÃO COM BOTS (O BOTÃO "ENTRAR NA PARTIDA" FUNCIONA)
+=======================================================================
+Atualizado em 2026-12-08.
+
+ATUALIZACAO 2026-12-08 (tarde) — NPCs E CARROS NO CHAO, MOVIMENTO E LOBBY NOVO
+--------------------------------------------------------------------------------
+1) NPCs E CARROS FLUTUANDO — CORRIGIDO
+   Causa: o server.js calculava a altura do chao com uma formula
+   aproximada que errava em media 1,32 m (max. 8,13 m) perto de
+   estradas, casas e da costa. Bots, carros e loot nasciam no ar.
+   Correcao: arquivo NOVO terrain.js com o terreno EXATO do jogo
+   (mesma formula de worldData.ts). O servidor agora posiciona bots,
+   veiculos e loot no chao exato, e o jogo tambem corrige no cliente.
+   Testado: erro maximo de altura dos bots/carros/loot = 0,0000 m.
+   ATENCAO: terrain.js e arquivo NOVO — tem que subir ele tambem!
+
+2) MOVIMENTO ESTILO BATTLE ROYALE (PC e celular)
+   - Agachar (C / botao AGACHAR): mais lento, menor, mira mais precisa.
+   - Pular (Espaco / botao PULAR): com gravidade, sem pulo duplo no ar.
+   - Correr (Shift / joystick empurrado): mais rapido; atirar cancela
+     a corrida. Mirar (botao direito) deixa o andar mais lento.
+   - Deslizar: correr + agachar (Shift + C, ou joystick + AGACHAR).
+   - Precisao: agachado e mirando = tiro mais preciso; no ar,
+     deslizando ou correndo = tiro mais espalhado.
+   - Agachar/deslizar aparecem no jogo (os outros veem o bot agachado).
+   Nao foi criado modo deitado (prone) — nao existia no codigo.
+
+3) NPCs ESTILO FREE FIRE (bots do servidor)
+   - Patrulham entre pontos de loot e casas, e "looteiam" agachados.
+   - Detectam o jogador ate 60 m (35 m se voce estiver agachado/
+     deslizando, 80 m se estiver correndo ou tiver atirado ha pouco)
+     e so atiram com linha de visao livre (nao atiram atraves de parede).
+   - Perseguem ate ~18 m, desviam para os lados (strafe) e atiram em
+     rajadas de 3 a 5 tiros, agachados, com precisao por distancia.
+   - Com HP baixo (<30) fogem e se curam um pouco; quando um bot morre,
+     os bots perto sao alertados e vem para cima de voce.
+   Continua justo: 11 bots, vitoria ao matar todos (250 ouro + 40 Dimas).
+
+4) LOBBY REDESENHADO (visual novo, mesmas funcoes)
+   - Visual proprio do Apex Drop BR (gelo/ciano + ambar), painel com
+     cantos arredondados e blur, abas Sala/Amigos/Operador/Loja com
+     destaque melhor, botao "Entrar na Partida Online" em gradiente
+     ambar maior e mais visivel. NADA foi removido: nome, sala, FPS,
+     graficos, musica do lobby, Passe Ruptura, missoes, loja, dono,
+     baixar ZIP e o personagem 3D continuam iguais. Funciona no
+     celular e no PC.
+
+O QUE SUBIR NO GITHUB DESTA VEZ (no minimo):
+- terrain.js (NOVO — obrigatorio, sem ele o servidor nao sobe)
+- server.js (bots novos + chao exato)
+- engine.ts (movimento, precisao, anti-flutuar)
+- LobbyOverlay.tsx (lobby novo)
+- package.json e package-lock.json (sem mudanca desta vez, mas vao no zip)
+
+Comandos no Render continuam os mesmos:
+  Build: npm install --include=dev && npm run build
+  Start: npm start
+Testado localmente: build OK, HTTP / 200, /health ok, teste WebSocket
+completo OK nas duas versoes (plana e com pastas).
+
+
+O QUE ERA O PROBLEMA
+--------------------
+O lobby abria, as abas Sala/Amigos/Operador/Loja funcionavam,
+mas "Entrar na Partida Online" não fazia nada.
+Causa: o botão chama engine.connectOnline(), que abre um
+WebSocket para /ws e só sai do lobby quando o servidor manda
+'welcome' com o mapa da partida. O server.js antigo só servia
+arquivos estáticos e nunca atendia /ws — então a partida nunca
+começava. Não existia modo offline/bots no jogo.
+
+O QUE FOI FEITO (só no servidor — o jogo em si não mudou)
+----------------------------------------------------------
+server.js novo, com servidor de partida com BOTS:
+- /ws agora atende lobby E partida no mesmo caminho.
+  Lobby: responde lobby_state (presença, sem banir ninguém).
+  Se clicar em lançar esquadrão, devolve squad_launch e a
+  partida abre do mesmo jeito.
+- Ao entrar na partida ('join'): cria uma sala só para você,
+  com você + 11 bots, já no chão (sem espera de paraquedas),
+  e manda 'welcome' com o mapa da partida.
+- O servidor roda a partida a 10 Hz e manda 'snapshot':
+  bots patrulham e se aproximam de você, a zona encolhe
+  devagar, loot (46 itens) e veículos (5) no mapa.
+- Tiro: o servidor confere se o raio atingiu um bot e manda
+  'hit_confirm' (dano, morte, moedas). Matou os 11 bots =
+  vitória (phase 'finished', 'match_reward' 250 ouro + 40 Dimas).
+- Bots atiram de volta com dano baixo (5–10) e podem te matar
+  — se morrer, você vira espectador e pode jogar de novo com
+  'respawn_match' (botão Jogar Novamente).
+- Loot, medkit, placa de armadura, reload, troca de arma,
+  barricada de gelo, granada, UAV, veículo e chamada tática
+  funcionam no servidor. Voz/RTC e clãs são ignorados sem travar.
+- Continua tudo como antes: serve dist/, /health = ok,
+  /api = 404 limpo. Sem Firebase, sem serviço externo, sem key.
+
+IMPORTANTE — SÓ BOTS, NÃO É MULTIPLAYER DE VERDADE
+--------------------------------------------------
+Os outros 11 jogadores são bots do servidor. Não há jogadores
+reais, amigos online, clã ou banimento. É uma partida solo
+contra bots, para dar pra jogar e divulgar o jogo.
+
+COMANDOS NO RENDER — OS MESMOS DE ANTES (NORMAIS)
+--------------------------------------------------
+  Build Command:
+  npm install --include=dev && npm run build
+
+  Start Command:
+  npm start
+
+O Build TEM QUE ser com --include=dev para instalar o pacote
+novo "ws" e as dependências de build. O `npm install` sozinho
+no Render pula as devDependencies e o build pode falhar.
+
+O QUE SUBIR NO GITHUB
+---------------------
+Esta pasta é a versão PLANA (todos os arquivos soltos, sem
+pasta src), igual ao seu GitHub atual. São 47 arquivos (entrou o terrain.js novo).
+Os que MUDARAM desta vez (troque pelo menos estes):
+- terrain.js (NOVO — terreno exato, obrigatório)
+- server.js (bots estilo Free Fire + chão exato)
+- engine.ts (movimento, precisão, anti-flutuar)
+- LobbyOverlay.tsx (lobby redesenhado)
+- package.json (agora com "ws" em dependencies, start=node server.js)
+- package-lock.json (com o "ws" — suba também, se for subir o zip inteiro já vai junto)
+
+Depois: push e Manual Deploy > Deploy latest commit.
+Site: https://apex-drop-br-beta.onrender.com
+
+TESTADO AQUI (2026-12-08, local)
+---------------------------------
+- NODE_ENV=production npm install --include=dev + npm run build: OK (nas duas versões, plana e com pastas)
+- PORT=10000 npm start: HTTP / = 200, /health = ok
+- Cliente de teste WebSocket (lobby + partida):
+  lobby_register -> lobby_state OK
+  join -> welcome OK, 12 jogadores (você + 11 bots), loot 46, veículos 5, zona raio 200
+  snapshots a 10,0/s; 'state' atualiza a posição do jogador
+  tiro mirado no bot mais próximo -> hit_confirm (M416, 25 de dano, 39 m)
+  matando os 11 bots -> phase 'finished', winner = jogador, match_reward 250 ouro + 40 Dimas
+  respawn_match -> partida nova, 12 vivos de novo
+  use_medkit / armor / reload / switch_slot / barricada / granada / UAV / veículo / mensagens inválidas: sem travar, snapshots continuam
+  parado no aberto, bots atiram de volta: HP 100 -> 0 em ~26 s antes do ajuste; depois do ajuste (dano 5–10, tiro a cada 3,2–6,5 s) o jogador ainda pode morrer, mas com mais tempo para reagir
+
+NOVO 2026-12-08 — BOTS MAIS FRACOS + COLETE / CAPACETE / ESCUDO
+-----------------------------------------------------------------
+Bots: SÓ 1 bot ataca você por vez (antes eram todos ao mesmo
+tempo). Os outros patrulham. Detecção menor (40 m, 25 m se você
+estiver agachado), dano do bot 3–6 (era 5–10), rajadas a cada
+5–8 s (era 2,2–4,2 s), primeiro tiro da rajada sempre erra,
+bot demora 1,5–3 s para atirar depois de te ver, e desengaja
+se você se afastar ou quebrar a linha de visão.
+Colete (Nv.1/2/3): protege o corpo, reduz o dano de tiro em
+15%/25%/35%. Acha no chão: "Colete Nv.1/2" nos clusters de loot.
+Capacete (Nv.1/2/3): protege a cabeça, reduz o bônus de headshot
+em 20%/35%/50% (headshot sem capacete = 2x o dano; com capacete
+Nv.3 = 1,5x). Acha no chão: "Capacete Nv.1/2".
+Escudo EVO (placa): a Placa de Armadura continua absorvendo o
+dano antes do HP. Agora tem MAIS placas no mapa (10 no total).
+Pega no chão, depois usa o botão da placa (ou tecla) para ativar.
+Ordem do dano: colete/capacete reduzem o tiro -> escudo absorve
+o que sobrou -> só então o HP cai.
+Bots também entram com colete/capacete fixo (Nv.0–3), então
+atirar neles também é reduzido — justo dos dois lados.
+Arquivos que mudaram nesta atualização: server.js, protocol.ts,
+engine.ts, HudWidgets.tsx, App.tsx. Comandos no Render iguais:
+Build `npm install --include=dev && npm run build`, Start `npm start`.
+
+----------------------------------------------------------------
+AVIÃO REALISTA + GRÁFICO NOVO + RAMPA TRASEIRA (09/12/2026)
+----------------------------------------------------------------
+- Avião novo: "Red Passenger Airliner" do mint.gg (CC0, uso livre),
+  vermelho, com APEX DROP BR pintado no leme (2 lados) e no piso da
+  rampa traseira + luzes de navegação nas pontas das asas. Substitui o
+  avião antigo (Poly by Google). O MESMO avião serve para a queda
+  inicial e para o avião de suprimento (airdrop).
+- Traseira ABERTA: rampa de cargueiro aberta atrás do avião. O jogador
+  e até 11 bots ficam EM PÉ na rampa, em fila, de costas para a
+  traseira — nada de personagem dentro da fuselagem. A câmera fica
+  atrás da cauda mostrando a rampa e a fila (estilo Blood Strike).
+- Paraquedas igual ao Blood Strike: abre sozinho aos 20 m do chão.
+  Queda livre mais rápida (-16,5 m/s) e paraquedas mais rápido
+  (-8,5 m/s): de 90 m até o chão são ~7 segundos (antes era ~1 min).
+  O botão PULAR / abrir paraquedas continua funcionando para quem
+  quiser pular/abrir antes.
+- Gráfico novo estilo Free Fire: céu "Vibrante" como padrão (sol mais
+  forte, nuvens mais marcadas, exposição 1,03), cores mais vivas
+  (saturação 1,12 no Realista/Ultra/Alto, 1,06 no Médio, sem filtro no
+  Leve), sombras mais suaves (PCFSoft) com GPU real. O Leve continua
+  leve para celular fraco (sem filtro, sem sombra pesada, visão 420 m).
+- Arquivos que mudaram: public/airplane.glb (NOVO, 1,8 MB — OBRIGATÓRIO
+  subir, senão o avião antigo continua), models.ts, engine.ts, server.js,
+  LEIA-ME.txt. Comandos no Render iguais: Build
+  `npm install --include=dev && npm run build`, Start `npm start`.
+  Se o airplane.glb novo não for subido, o jogo usa o avião procedural
+  com a mesma rampa e a mesma pintura (não quebra).
+
+NOVO 2026-12-09 — MIRAS 1x–6x + AWM NO CHÃO + MAPA MAIOR + MAIS CASAS
+--------------------------------------------------------------------------------
+- MIRAS NO CHÃO (a pedido do Gilberto): Mira 1x, Mira 2x, Mira 3x, Mira 4x,
+  Mira 5x, Mira 6x e Mira AWM 8x agora são LOOT no chão, dentro de TODAS as
+  casas dos dois mapas + 6 em campo aberto por mapa. 1x/2x são comuns, 3x/4x
+  incomuns, 5x/6x raras, AWM só no Quartel Norte (ilha) / Forte Rubro
+  (cânion) e no airdrop. Pegar a mira EQUIPA na hora (vale para a arma atual
+  e continua ao trocar de arma); a mira aparece no modelo 3D da arma e o
+  zoom da mira (ADS) muda com ela (1x = 58° de visão, AWM 8x = 13°), com
+  retículo próprio na tela ao mirar. A tecla de trocar mira continua
+  funcionando e o seletor de mira do lobby agora mostra as 9 miras.
+  Design das lunetas inspirado nas miras do GitHub/3DAssets "Mega Weapon
+  Pack" (Rifle Scope 4x/8x) e vinish.dev (CC BY 4.0 — Rifle Scope): tubo,
+  objetiva em sino, torres de ajuste e base de trilho — modelo desenhado
+  por código, nada copiado. Bots não pegam miras (só o jogador).
+- MAPA MAIOR: Ilha Aurora e Cânion Rubro cresceram (raio 218 → 250 m,
+  ~+30% de área): zona inicial 200 → 230 m, rota do avião ±230 → ±265 m,
+  limites de movimento ±204 → ±236 m, minimapa e malha do terreno refeitos
+  para o tamanho novo. A praia da ilha e as falésias do cânion foram
+  empurradas para a borda nova.
+- MAIS CASAS (3ª leva, procedurais, sem arquivo novo): Ilha Aurora 31 → 39
+  casas (+8 no anel novo: Torre Leste, Torre Oeste, Vila Sul, Cabana Norte,
+  Mercado Sudeste, Galpão Sudoeste, Posto Nordeste, Quartel Noroeste) e
+  Cânion Rubro 25 → 33 (+8 no anel novo). Loot: Ilha 96 → 165, Cânion
+  79 → 142 (contando as 45 miras da ilha e 39 do cânion). Tudo no chão
+  (pads achatados, sem flutuar), com colisão. terrain.js foi refeito junto
+  — É OBRIGATÓRIO subir junto com worldData.ts, senão as casas novas não
+  assentam no chão e o servidor usa o terreno velho.
+- Arquivos que mudaram: protocol.ts, worldData.ts, terrain.js (OBRIGATÓRIO),
+  server.js, models.ts, engine.ts, ScopeOverlay.tsx, Minimap.tsx,
+  LEIA-ME.txt. Comandos no Render iguais: Build
+  `npm install --include=dev && npm run build`, Start `npm start`.

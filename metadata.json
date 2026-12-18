@@ -1,0 +1,6 @@
+{
+  "name": "TOPOX — Battle Royale 3D",
+  "description": "Battle Royale 3D online realista para Mobile e Emulador PC (MSI App Player 5) com casas acessíveis, veículos dirigíveis e arsenal tático.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

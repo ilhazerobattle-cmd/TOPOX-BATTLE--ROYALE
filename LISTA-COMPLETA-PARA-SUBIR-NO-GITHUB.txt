@@ -1,0 +1,635 @@
+GRÁFICO MANUAL FICA DE VERDADE (11/12/2026)
+=========================================================
+Suba ESTES 5 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: 801b2c3051f8
+(era 99a312da2c6e). Zip completo: apex-drop-br-plano.zip —
+89 arquivos. Nenhum binário novo.
+
+O QUE MUDA:
+- MANUAL É ABSOLUTO: o nível de gráfico clicado nunca desce
+  sozinho, nem em emergência (antes descia a ~10-15 FPS
+  sustentado no Moto G9). Só o botão Auto adapta o nível.
+  No manual, só a resolução dinâmica mexe um pouco dentro do
+  nível (piso 0,82/0,72), sem trocar sombra/saturação/recursos.
+- MARCA DE BUILD "grafico-fica-11-12" no lobby e no Config da
+  partida, para provar no aparelho qual versão está rodando.
+- Saturação baixa (0,82-0,90) e escada de qualidade intactas.
+
+O QUE FOI TESTADO:
+- Build OK; tsc sem erros novos (só o pré-existente de node).
+- Servidor local: / 200, /health ok, /version 801b2c3051f8,
+  GLBs 200 com tamanhos exatos.
+- Simulação 60 s: manual Ultra/Alto a 8-15 FPS fica no nível;
+  Auto continua adaptando. Bundle com a marca do build.
+
+ARQUIVOS DESTE PACOTE (7):
+- perfTiers.ts
+- engine.ts
+- App.tsx
+- GameHud.tsx
+- LobbyOverlay.tsx
+- LEIA-ME.txt
+- LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt
+
+=========================================================
+GRÁFICO ESCOLHIDO FICA + SATURAÇÃO VISÍVEL (11/12/2026)
+=========================================================
+Suba ESTES 2 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: 99a312da2c6e
+(era 9c811dc140ae). Zip completo: apex-drop-br-plano.zip —
+89 arquivos. Nenhum binário novo.
+
+O QUE MUDA:
+- A ESCOLHA DE GRÁFICO FICA: o Auto FPS não despenca mais de
+  nível (antes Ultra a 15 FPS caía até o Leve em ~5 s). FPS
+  jogável não mexe em nada; adapta pela resolução dinâmica
+  dentro do nível; descer de degrau só com emergência real
+  sustentada (< 14 FPS por 10 s) e 1 descida a cada 25 s.
+  Emergência continua cortando a resolução rápido (sem travar).
+- SATURAÇÃO BAIXA VISÍVEL estilo Free Fire: Leve 0,82 ·
+  Equilibrado 0,84 · Alto 0,86 · Realista 0,88 · Ultra 0,90
+  (antes 0,93–0,97, sutil demais), sempre aplicada no lobby e
+  na partida; preset Vibrante e verde do terreno tonados.
+
+O QUE FOI TESTADO:
+- Build OK; tsc sem erros novos (só o pré-existente de node).
+- Servidor local: / 200, /health ok, /version 99a312da2c6e,
+  GLBs 200 com tamanhos exatos.
+- Simulação do Auto FPS antes/depois + bundle só com os
+  valores novos de saturate().
+
+ARQUIVOS DESTE PACOTE (4):
+- perfTiers.ts
+- engine.ts
+- LEIA-ME.txt
+- LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt
+
+=========================================================
+SATURAÇÃO BAIXA ESTILO FREE FIRE (11/12/2026)
+=========================================================
+Suba ESTES 3 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: 9c811dc140ae
+(era 1d410acd284c). Zip completo: apex-drop-br-plano.zip —
+89 arquivos. Nenhum binário novo.
+
+O QUE MUDA:
+- SATURAÇÃO BAIXA EM TODOS OS NÍVEIS (lobby e partida): Leve
+  0,93 · Equilibrado 0,94 · Alto 0,95 · Realista 0,96 · Ultra
+  0,97. Antes: Leve/Equilibrado neutros, Alto 1,12, Realista
+  1,14, Ultra 1,16 ("cores vivas"). Agora cor natural estilo
+  Free Fire; Ultra/Realista continuam os mais bonitos por
+  resolução/sombra/reflexos. DPR/sombra/visão intactos.
+
+O QUE FOI TESTADO:
+- Build OK; tsc sem erros novos (só o pré-existente de node).
+- Servidor local: / 200, /health ok, /version 9c811dc140ae,
+  GLBs 200 com tamanhos exatos.
+- Bundle conferido: só saturate(0.93..0.97), sem os valores
+  antigos 1,12/1,14/1,16.
+
+ARQUIVOS DESTE PACOTE (5):
+- perfTiers.ts
+- engine.ts
+- LobbyOverlay.tsx
+- LEIA-ME.txt
+- LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt
+
+=========================================================
+ESCADA DE GRÁFICOS OTIMIZADA (11/12/2026)
+=========================================================
+Suba ESTES 3 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: 1d410acd284c
+(era 120e9b39dabc). Zip completo: apex-drop-br-plano.zip —
+89 arquivos. Nenhum binário novo.
+
+O QUE MUDA:
+- ESCADA DO GILBERTO: Leve/Equilibrado feios e rápidos; Alto
+  bonito; Ultra/Realista os mais bonitos — todos otimizados.
+- ULTRA NO MOTO G9: DPR 2,0 -> 1,42 (metade dos pixels), sombra
+  3072 -> 2560 apertada (ainda mais fina que o Alto), sem MSAA no
+  celular fraco, visão 800 m e cor viva mantidas. Continua mais
+  bonito que o Alto (~61% mais pixels + sombra mais fina).
+- AUTO FPS RÁPIDO: resgate em ~1,1 s travando (antes 11 s),
+  janela de 500 ms, corte proporcional, alvo realista por nível,
+  descida de um degrau por vez e recuperação com folga.
+- TODOS OS NÍVEIS: DPR/sombra/culling por perfil do aparelho,
+  Equilibrado sem filtro de cor e sombra 768, Leve DPR 0,46,
+  CPU menor (mixer/loot/árvores em frames alternados).
+
+O QUE FOI TESTADO:
+- Simulação do Auto FPS: Ultra a 10 FPS corta a escala para 64%
+  em 1,1 s e só desce para Alto aos 1,6 s se continuar travando
+  (antes: Equilibrado aos 11 s). A 25 FPS ajusta a escala a
+  partir de 2,6 s sem derrubar o nível.
+- Pixels 800x360 no Moto G9: Leve 61 mil, Equilibrado 133 mil,
+  Alto 361 mil, Realista 517 mil, Ultra 581 mil (antes 1,15 mi).
+- Build OK; tsc sem erros novos (só o pré-existente de node).
+- Servidor: / 200, /health ok, /version 1d410acd284c, GLBs 200.
+- Precisa do teste no celular: FPS e visual de cada nível no
+  Moto G9, principalmente Ultra sem travar e mais bonito que Alto.
+
+ARQUIVOS PARA SUBIR — 3 DE CÓDIGO + 2 DE TEXTO:
+---------------------------------------------------------
+1. perfTiers.ts — OBRIGATÓRIO (perfis da escada por aparelho)
+2. engine.ts — OBRIGATÓRIO (Auto FPS rápido, sem MSAA no fraco)
+3. LobbyOverlay.tsx — OBRIGATÓRIO (textos do Ultra/Realista)
+4. LEIA-ME.txt — documentação
+5. LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt — esta lista
+
+=========================================================
+
+BUG DOS GRÁFICOS DA PARTIDA (11/12/2026)
+=========================================================
+Suba ESTES 6 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: 120e9b39dabc
+(era 814a1e8f7475). Zip completo: apex-drop-br-plano.zip —
+89 arquivos. Nenhum binário novo.
+
+O QUE MUDA:
+- FPS DE VERDADE: o contador nunca descia de exatamente 20
+  (somava dt travado em 0,05 s). Agora mostra o FPS real.
+- QUALIDADE APLICA NA HORA: escolha manual na partida vale por
+  10 s sem o Auto FPS derrubar em ~1 s; reclicar reaplica; o
+  painel mostra "Em uso agora" (nível efetivo + resolução
+  dinâmica) sem fingir que Ultra está ativo.
+- SISTEMA ÚNICO: Leve/Equilibrado/Alto/Ultra/Realista no lobby
+  e na partida (Realista entrou no lobby; Médio virou
+  Equilibrado nos dois).
+- LEVE MAIS LEVE DE VERDADE: piso de DPR 0,34 (antes travava em
+  0,5, igual ao Equilibrado degradado) e sombra desligada de
+  verdade (recompila material). Otimização de CPU: bot longe/
+  morto não anima, matrizes do mundo estático congeladas,
+  árvore só balança perto, HUD ~9 Hz, minimapa em cache.
+
+O QUE FOI TESTADO:
+- Simulação do contador: 8/13/18 FPS reais mostravam 20 no
+  contador antigo; no novo mostram 8/13/18.
+- DPR por nível (tela 800x360): Leve 0,50→0,34, Equilibrado
+  0,74→0,50, Alto 1,22→0,83, Ultra/Realista 2,0→1,36
+  (inicial→degradado). Antes Leve e Equilibrado degradado
+  empatavam em ~0,50.
+- Build OK; tsc sem erros novos (só o pré-existente de node).
+- Servidor: / 200, /health ok, /version 120e9b39dabc, GLBs 200.
+- Precisa do teste no celular: trocar qualidade na partida e
+  ver aplicar na hora; FPS real no Leve vs Ultra; linha
+  "Em uso agora" quando o Auto FPS baixar.
+
+ARQUIVOS PARA SUBIR — 6 DE CÓDIGO + 2 DE TEXTO:
+---------------------------------------------------------
+1. perfTiers.ts — OBRIGATÓRIO (sistema único, distâncias, Leve)
+2. engine.ts — OBRIGATÓRIO (FPS real, carência, otimização)
+3. App.tsx — OBRIGATÓRIO (aplica escolha na hora)
+4. GameHud.tsx — OBRIGATÓRIO (seletor único + em uso agora)
+5. LobbyOverlay.tsx — OBRIGATÓRIO (seletor único + Realista)
+6. Minimap.tsx — OBRIGATÓRIO (camada estática em cache)
+7. LEIA-ME.txt — documentação
+8. LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt — esta lista
+
+=========================================================
+
+CHAT DE VOZ SEM MATAR O SOM + MIRA SEM ÍMÃ (11/12/2026)
+=========================================================
+Suba ESTES 5 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: 814a1e8f7475
+(era 9376e4ed4d10). Zip completo: apex-drop-br-plano.zip —
+89 arquivos. Nenhum binário novo.
+
+O QUE MUDA:
+- VOZ: microfone com captura crua (Android não entra em modo
+  de chamada e não abaixa o som do jogo), desligar solta o
+  microfone de verdade, som do jogo retomado ao ligar/desligar.
+- MIRA: sem ímã — só acerta no corpo do NPC; tiro ao lado erra;
+  parede bloqueia a bala (antes atravessava a casa).
+
+O QUE FOI TESTADO:
+- Mira (fórmula exata do servidor): no corpo acerta; 1 m e
+  1,7 m ao lado erram; acima da cabeça erra; bot atrás da
+  casa não é atingido (parede bloqueia).
+- Build OK; tsc sem erros novos (só o pré-existente de node).
+- Servidor: / 200, /health ok, /version 814a1e8f7475, GLBs 200.
+- Precisa do teste no celular: voz ligada com som do jogo
+  junto; atirar perto/ao lado de NPC sem a bala ir nele.
+
+ARQUIVOS PARA SUBIR — 5 DE CÓDIGO + 2 DE TEXTO:
+---------------------------------------------------------
+1. voiceCall.ts — OBRIGATÓRIO (captura crua, solta o mic)
+2. audio.ts — OBRIGATÓRIO (retoma o som do jogo)
+3. lobbyMusic.ts — OBRIGATÓRIO (retoma a música do lobby)
+4. engine.ts — OBRIGATÓRIO (retoma o som após ligar a voz)
+5. server.js — OBRIGATÓRIO (mira no corpo, parede bloqueia)
+6. LEIA-ME.txt — documentação
+7. LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt — esta lista
+
+=========================================================
+
+ULTRA BONITO + HUD DO CARRO + PERSONAGEM VISÍVEL + NPC SÓLIDO (11/12/2026)
+=========================================================
+Suba ESTES 10 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: 9376e4ed4d10
+(era f4224c2c0f27). Zip completo: apex-drop-br-plano.zip —
+89 arquivos. Nenhum binário novo.
+
+O QUE MUDA:
+- ULTRA BONITO: botão Ultra no lobby, escolha salva exata,
+  resolução cheia (DPR 2,0), sombra 3072, visão 800 m,
+  partículas 1,25x, cor viva. Níveis fracos intactos.
+- HUD DO CARRO: pedais ACELERAR/FREIO-RÉ, ESQ/DIR, freio de
+  mão, SAIR, velocímetro km/h + HP. Visual original Apex.
+- PERSONAGEM VISÍVEL sentado no banco do motorista.
+- NPC SÓLIDO: não atravessa parede, gelo, carro estacionado
+  nem caixa/barril; desenho nunca corta a esquina da parede;
+  carro do jogador bate na parede no servidor.
+
+O QUE FOI TESTADO:
+- Simulação 2 mapas: ~357 mil amostras servidor + 720 mil
+  frames cliente = 0 penetrações de parede.
+- Build OK; tsc sem erros novos (só o pré-existente de node).
+- Servidor: / 200, /health ok, /version 9376e4ed4d10, GLBs 200.
+- Precisa do teste no celular: visual do Ultra, sensação dos
+  pedais/direção, personagem sentado em cada carro, NPC
+  batendo na parede/gelo sem atravessar.
+
+ARQUIVOS PARA SUBIR — 10 DE CÓDIGO + 2 DE TEXTO:
+---------------------------------------------------------
+1.  perfTiers.ts — OBRIGATÓRIO (valores do Ultra)
+2.  App.tsx — OBRIGATÓRIO (salva a qualidade exata)
+3.  LobbyOverlay.tsx — OBRIGATÓRIO (botão Ultra no lobby)
+4.  engine.ts — OBRIGATÓRIO (Ultra, pedais, banco, NPC sólido)
+5.  MobileControls.tsx — OBRIGATÓRIO (HUD do carro)
+6.  GameHud.tsx — OBRIGATÓRIO (esconde HUD a pé dirigindo)
+7.  models.ts — OBRIGATÓRIO (pose de dirigir)
+8.  server.js — OBRIGATÓRIO (NPC sólido, carro sólido)
+9.  worldData.ts — OBRIGATÓRIO (colisão reforçada)
+10. terrain.js — OBRIGATÓRIO (gerado do worldData.ts)
+11. LEIA-ME.txt
+12. LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt
+
+=========================================================
+LISTAS ANTERIORES (histórico)
+=========================================================
+
+SELETOR DE GRÁFICOS DO LOBBY + GELO NOVO (11/12/2026)
+=========================================================
+Suba ESTES 5 arquivos (+ LEIA-ME.txt e esta lista), separados,
+um por um, por cima do que já está no GitHub, e só depois faça
+UM Manual Deploy no Render. /version novo: f4224c2c0f27
+(era 7007851898f6). Zip completo: apex-drop-br-plano.zip —
+89 arquivos.
+
+O QUE MUDA:
+- BUG DO SELETOR CORRIGIDO: mudar a qualidade dos gráficos no
+  lobby agora PEGA e fica salva (inclusive ao reabrir o jogo).
+  Antes o ajuste automático rodava no lobby e voltava sozinho
+  para o Equilibrado ("normal") em poucos segundos. O ajuste
+  automático agora só atua dentro da partida; se ele rebaixar
+  na partida, voltar ao lobby restaura a sua escolha.
+- LOBBY MAIS NÍTIDO: resolução cheia do nível no lobby
+  (Equilibrado 0,95) e sombra do diorama mais fina. Partida
+  continua otimizada (Equilibrado ~0,74), sem perder FPS.
+- GELO NOVO: cristais grandes e limpos, gradiente azul de
+  geleira, sem deformação, selo pequeno 1 vez só, crista de
+  cristal facetado. Gelo Mestre preto obsidiana com veias de
+  brasa vermelha. HP e colisão do gelo iguais.
+
+O QUE FOI TESTADO:
+- Persistência do seletor simulada no perfil do Moto G9:
+  salvar Alto/Leve/Auto e "reabrir" mantém a escolha (6/6).
+- Build OK; tsc sem erros novos (só os pré-existentes).
+- Servidor: / 200, /health ok, /version f4224c2c0f27, GLBs 200.
+- Textura do gelo conferida em imagem (antes/depois e as 7
+  skins); o visual 3D final precisa do teste no celular:
+  seletor ficando no nível escolhido, lobby nítido e o gelo
+  novo de perto/de longe (incl. Gelo Mestre).
+
+ARQUIVOS PARA SUBIR — 5 DE CÓDIGO + 2 DE TEXTO:
+---------------------------------------------------------
+1.  engine.ts — OBRIGATÓRIO (auto-degrade só na partida;
+    escolha x nível efetivo; lobby mais nítido)
+2.  App.tsx — OBRIGATÓRIO (degrade não apaga a escolha salva)
+3.  LobbyOverlay.tsx — OBRIGATÓRIO (texto do seletor)
+4.  textures.ts — OBRIGATÓRIO (textura nova do gelo)
+5.  models.ts — OBRIGATÓRIO (barricada: asas sem selo,
+    crista facetada, cores de cristal)
+6.  LEIA-ME.txt — (documentação atualizada)
+7.  LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt — (esta lista)
+
+=========================================================
+OTIMIZAÇÃO DE GRÁFICOS — MAIS FUNDO (11/12/2026)
+=========================================================
+Suba ESTES 4 arquivos, separados, um por um, por cima do
+que já está no GitHub, e só depois faça UM Manual Deploy no
+Render. /version novo: 6cd77be2e380 (era 4145aaf41c9c).
+Zip completo: apex-drop-br-plano.zip — 89 arquivos.
+
+O QUE ESTAVA ACONTECENDO:
+- A otimização anterior já está no ar (f7153951), mas os
+  gráficos continuam travando no Moto G9.
+- Causa principal: cada casa tinha ~125 partes separadas
+  para desenhar (9.858 no mapa inteiro!) — o celular não
+  dava conta de desenhar tanta coisa por quadro.
+- E o jogo desenhava quase na resolução total da tela
+  (0,95), quando o nível Equilibrado foi projetado para
+  0,74 — ou seja, ~40% mais pixels que o previsto.
+- E quando travava feio, o jogo demorava ~9 a 36 segundos
+  para baixar a qualidade sozinho.
+
+O QUE MUDA NESTA OTIMIZAÇÃO:
+1. CASAS JUNTADAS (structures.ts + models.ts): cada casa
+   agora tem ~18 partes em vez de ~125 — 9.858 -> 1.447
+   partes no mapa (-85%). Mesmo visual, mesmos 143.422
+   triângulos, mesmo tamanho, mesmas sombras (só 536
+   partes fazem sombra agora, antes eram 3.348). Testado
+   casa por casa nos 2 mapas.
+2. RESOLUÇÃO CERTA (engine.ts): o Equilibrado agora
+   desenha de verdade a 0,74 da tela (antes 0,95) — 40%
+   menos pixels para o celular desenhar por quadro.
+3. SEM MSAA NO EQUILIBRADO (engine.ts): o anti-serrilhado
+   é um dos custos mais caros no Moto G9 e numa tela de
+   720p quase não se nota. Agora só o Alto tem MSAA.
+4. SOMBRA MAIS LEVE (engine.ts): no Equilibrado a sombra
+   usa 4 amostras por ponto em vez de 9 (PCF em vez de
+   PCFSoft). O Alto continua com a sombra suave de antes.
+5. BAIXA A QUALIDADE RÁPIDO (engine.ts): quando o jogo
+   trava, agora ele baixa a qualidade em 1-2 segundos
+   (antes demorava 9 a 36 s). Se travar muito feio
+   (menos de 20 FPS), cai o nível na hora.
+6. MENOS COISA LONGE (perfTiers.ts + engine.ts): no
+   Equilibrado, enfeites somem além de 60 m (antes 90 m)
+   e loot além de 90 m (antes 95 m). Texturas com menos
+   filtro anisotrópico no Médio/Leve.
+
+TESTADO NO COMPUTADOR:
+- Build OK (4,71 s); tsc sem erros novos; servidor no ar
+  (/ 200, /health ok, /version 6cd77be2e380).
+- Teste das casas: 9.858 -> 1.447 partes, triângulos
+  idênticos (143.422), posição e tamanho idênticos.
+- NÃO deu para medir FPS de verdade aqui (o Chrome do
+  computador não roda o jogo 3D) — o ganho no Moto G9 é
+  estimado, não medido. Falta o teste no seu celular.
+
+ARQUIVOS PARA SUBIR — 4 NO TOTAL:
+---------------------------------------------------------
+1.  engine.ts — OBRIGATÓRIO (resolução certa + sem MSAA no
+    Equilibrado + sombra leve + baixa qualidade rápido)
+2.  structures.ts — OBRIGATÓRIO (casas juntadas: 9.858 -> 1.447)
+3.  models.ts — OBRIGATÓRIO (a função de juntar, usada nas casas)
+4.  perfTiers.ts — OBRIGATÓRIO (menos coisa longe no Médio/Leve)
+
+SITE NO AR:
+https://apex-drop-br-beta.onrender.com
+
+COMANDOS NO RENDER:
+-------------------
+Build Command:
+npm install --include=dev && npm run build
+
+Start Command:
+npm start
+
+=================================================================
+LISTA ANTERIOR — CORREÇÃO NA PARTIDA + OTIMIZAÇÃO (11/12/2026)
+=================================================================
+CORREÇÃO NA PARTIDA + OTIMIZAÇÃO (11/12/2026)
+=========================================================
+Suba ESTES 3 arquivos, separados, um por um, por cima do
+que já está no GitHub, e só depois faça UM Manual Deploy no
+Render. /version novo: 4145aaf41c9c (era 263f7a5ebd9a).
+Zip completo: apex-drop-br-plano.zip — 89 arquivos.
+
+O QUE ESTAVA ACONTECENDO (teste na partida no celular):
+1. TODAS as estruturas piscavam/tremiam na partida.
+2. Os bots (NPCs) atravessavam as paredes das casas.
+3. Você ficava invisível na partida (só os bots apareciam).
+4. O jogo estava muito lagado no Moto G9.
+
+O QUE MUDA NESTA CORREÇÃO:
+1. PISCANDO (engine.ts): a sombra do sol seguia o jogador
+   e cada passo deslocava o mapa de sombra por uma fração
+   de pixel — por isso TUDO tremia. Agora a sombra só se
+   move em passos inteiros de pixel (não treme mais) e o
+   ajuste anti-manchas foi reforçado.
+2. BOTS ATRAVESSANDO PAREDES (server.js): o servidor não
+   aplicava colisão nenhuma nos bots. Agora os bots usam a
+   MESMA colisão das paredes que você usa — não passam por
+   parede nenhuma, entram nas casas pela porta (ou contornam
+   a casa). Testado: 20.755 posições de bots verificadas em
+   75 s de partida real, ZERO atravessaram parede, e 5 bots
+   entraram dentro de casas pela porta. Os bots também não
+   pousam mais dentro de casas nem dentro das construções
+   da Base Aérea.
+3. VOCÊ INVISÍVEL (engine.ts): era o mesmo erro do lobby
+   (o personagem sumia quando o modelo 3D terminava de
+   carregar). O lobby já tinha sido corrigido; agora a
+   partida tem a mesma proteção: o modelo novo só troca
+   depois de pronto, e se falhar, o personagem simples
+   aparece no lugar — você nunca mais some da partida.
+4. OTIMIZAÇÃO (models.ts + engine.ts): a Base Aérea tinha
+   379 partes separadas para desenhar (758 desenhos com
+   sombra). Agora as partes foram juntadas por material:
+   104 partes, mesmo visual, mesmos 213.770 triângulos.
+   E os modelos de armas, veículos, avião e animações não
+   carregam mais todos juntos com os personagens na abertura
+   — esperam 1,2 s, para o lobby abrir liso. O tier
+   automático já estava certo: o Moto G9 cai no
+   Equilibrado (sombra 1024, resolução 0,78x); se ficar
+   pesado, o jogo baixa sozinho para o Leve.
+
+TESTADO NO COMPUTADOR:
+- Build OK; servidor no ar (/ 200, /health ok).
+- Teste de paredes: PASS (0 penetrações em 20.755 amostras).
+- Teste do aeroporto: 379 -> 104 partes, triângulos e
+  tamanho idênticos, clone funciona.
+- Teste da sombra: o mapa de sombra agora só se move em
+  passos inteiros de pixel (erro ~0).
+- Falta só o teste no seu celular: estruturas sem piscar,
+  bots sem atravessar parede, você visível, e se ficou
+  menos lagado.
+
+ARQUIVOS PARA SUBIR — 3 NO TOTAL:
+---------------------------------------------------------
+1.  server.js — OBRIGATÓRIO (bots com colisão de parede)
+2.  engine.ts — OBRIGATÓRIO (sombra sem piscar + você
+    visível na partida + carregamento aos poucos)
+3.  models.ts — OBRIGATÓRIO (Base Aérea juntada: 379 -> 104)
+
+SITE NO AR:
+https://apex-drop-br-beta.onrender.com
+
+COMANDOS NO RENDER:
+-------------------
+Build Command:
+npm install --include=dev && npm run build
+
+Start Command:
+npm start
+
+=================================================================
+LISTA ANTERIOR — CORREÇÃO DO LOBBY (11/12/2026)
+=================================================================
+CORREÇÃO URGENTE — PERSONAGEM SUMIA DO LOBBY (11/12/2026)
+=========================================================
+Suba ESTES 2 arquivos, separados, um por um, por cima do
+que já está no GitHub, e só depois faça UM Manual Deploy no
+Render. /version novo: 263f7a5ebd9a (era 5186eca47a6a).
+Zip completo: apex-drop-br-plano.zip — 89 arquivos.
+
+O QUE ESTAVA ACONTECENDO:
+- O lobby carregava, mas o personagem (Paraquedista) NÃO
+  aparecia no helipad — o lugar ficava vazio.
+- Uns 10 s depois, a tela ficava toda preta sozinha.
+- Causa: um erro no código (models.ts) na hora que o
+  personagem 3D terminava de carregar — o jogo tentava
+  esconder o modelo antigo e quebrava, apagando o
+  personagem. O erro se repetia para cada personagem que
+  carregava e podia pesar no celular.
+
+O QUE MUDA NESTA CORREÇÃO:
+- O erro foi corrigido (models.ts) e o lobby agora tem
+  proteção: se o personagem 3D falhar por qualquer motivo,
+  o personagem simples aparece no lugar — o helipad nunca
+  mais fica vazio (engine.ts).
+- Testado no computador: o Paraquedista aparece no helipad
+  e o lobby fica ligado sem erro e sem tela preta.
+  Falta só o teste no seu celular.
+
+ARQUIVOS PARA SUBIR — 2 NO TOTAL:
+---------------------------------------------------------
+1.  models.ts — OBRIGATÓRIO (correção do erro que apagava
+    o personagem do lobby)
+2.  engine.ts — OBRIGATÓRIO (proteção: personagem simples
+    aparece se o 3D falhar)
+
+SITE NO AR:
+https://apex-drop-br-beta.onrender.com
+
+COMANDOS NO RENDER:
+-------------------
+Build Command:
+npm install --include=dev && npm run build
+
+Start Command:
+npm start
+
+=================================================================
+LISTA ANTERIOR — SOLDADO + AEROPORTO + QUEDA NA TERRA (11/12/2026)
+=================================================================
+PACOTE NOVO — SOLDADO + AEROPORTO + QUEDA NA TERRA (11/12/2026)
+=========================================================
+Suba ESTES 11 arquivos, separados, um por um, por cima do
+que já está no GitHub, e só depois faça UM Manual Deploy no
+Render. /version novo: 5186eca47a6a (era 1a0d24115398).
+Zip completo: apex-drop-br-plano.zip — 14.953.873 bytes,
+89 arquivos.
+
+ATENÇÃO: este pacote é ADICIONAL ao pacote Paraquedista +
+Médica de Combate (8 arquivos, 10/12/2026 18:13). Se você
+ainda NÃO subiu aqueles 8, suba os 8 PRIMEIRO e depois
+estes 11, tudo antes do mesmo Manual Deploy.
+
+O QUE MUDA NESTE PACOTE:
+- Novo personagem: Soldado de Infantaria (humano realista,
+  vinish.dev, CC BY 4.0) — 3ª opção no Operador. O padrão
+  continua o Paraquedista; Médica continua 2ª opção.
+- Nova estrutura: Base Aérea (Aeroporto Militar, vinish.dev,
+  CC BY 4.0) — Ilha Aurora (50, -180) e Cânion Rubro
+  (-60, 180). Pista + 2 hangares + torre de controle +
+  aviões + caminhões. Hangares são sólidos (não dá para
+  entrar); o loot fica no pátio aberto, com Mira 4x.
+- Queda na TERRA: jogador e bots não caem mais na água.
+  O avião continua ~14 s, queda ~90 m, paraquedas abre
+  ~20 m, ~7 s de descida, mãos vazias, arma só depois de
+  pousar e pegar. Testado: 0/2000 pousos na água.
+
+ARQUIVOS PARA SUBIR — 11 NO TOTAL:
+---------------------------------------------------------
+1.  public/char-infantry.glb — OBRIGATÓRIO (Soldado de
+    Infantaria, 1.522.552 bytes — sem ele o soldado não aparece)
+2.  public/military-airfield.glb — OBRIGATÓRIO (Base Aérea,
+    6.995.200 bytes — sem ele só aparece o pátio de concreto)
+3.  server.js — OBRIGATÓRIO (loot da Base Aérea + queda na terra)
+4.  engine.ts — OBRIGATÓRIO (soldado + queda na terra no cliente)
+5.  models.ts — OBRIGATÓRIO (soldado + aeroporto 3D)
+6.  worldData.ts — OBRIGATÓRIO (Base Aérea nos 2 mapas + terra)
+7.  terrain.js — OBRIGATÓRIO junto com o worldData.ts (regenerado)
+8.  structures.ts — Base Aérea (pátio + GLB)
+9.  protocol.ts — soldado no Operador
+10. LobbyOverlay.tsx — Soldado de Infantaria no Operador
+11. LEIA-ME.txt — informativo (créditos vinish.dev CC BY 4.0)
+
+SITE NO AR:
+https://apex-drop-br-beta.onrender.com
+
+COMANDOS NO RENDER:
+-------------------
+Build Command:
+npm install --include=dev && npm run build
+
+Start Command:
+npm start
+
+=================================================================
+LISTA ANTERIOR — MERGE FINAL (10/12/2026) — para referência
+=================================================================
+LISTA ÚNICA FINAL — APEX DROP BR — PARA SUBIR NO GITHUB
+=========================================================
+Merge final (10/12/2026): designs do GitHub (armas, carros,
+estruturas, humano realista) + gelo cristal, Leve mais leve,
+Config/Sair/microfone, armas estilo Free Fire, minimapa redondo,
+miras 1x-6x + AWM 8x, mapa maior (Ilha 43 casas, Cânion 36,
+loot 175/148, raio 250 m) + correção do loot do Cânion.
+São 33 arquivos no total. Suba TODOS, separados, um por um,
+e só depois faça UM Manual Deploy no Render. Se algum faltar,
+o build quebra (foi o que aconteceu com ranked.ts e
+nickChange.ts). Nada da pasta public pode faltar: sem os GLBs,
+as armas/carros/personagens voltam ao modelo antigo ou somem.
+
+ARQUIVOS PARA SUBIR — 33 NO TOTAL:
+---------------------------------------------------------
+CÓDIGO (18):
+1.  server.js — OBRIGATÓRIO (loot do Cânion por mapa + miras)
+2.  engine.ts — OBRIGATÓRIO (armas GLB + miras + gelo + HUD)
+3.  models.ts — OBRIGATÓRIO (armas GLB + miras + gelo cristal)
+4.  worldData.ts — OBRIGATÓRIO (43/36 casas, loot 175/148)
+5.  terrain.js — OBRIGATÓRIO junto com o worldData.ts (regenerado)
+6.  protocol.ts — miras + personagens
+7.  structures.ts — 7 estruturas novas (farmácia/bombeiros/igreja/rádio)
+8.  LobbyOverlay.tsx — 4 personagens no Operador
+9.  textures.ts — gelo cristal novo
+10. perfTiers.ts — Leve bem mais leve
+11. App.tsx — otimização (construção em pedaços + warmup)
+12. GameHud.tsx — 2 slots de arma estilo Free Fire
+13. Minimap.tsx — minimapa redondo + raio 250 m
+14. MobileControls.tsx — Config/Sair/microfone (z-10)
+15. ScopeOverlay.tsx — miras 1x-6x + AWM 8x
+16. KillOverlay.tsx — HUD da partida
+17. LEIA-ME.txt — informativo
+18. LISTA-COMPLETA-PARA-SUBIR-NO-GITHUB.txt — esta lista
+
+ARQUIVOS NOVOS EM public/ (15 — TODOS OBRIGATÓRIOS):
+19. public/char-human.glb — humano realista (MakeHuman, CC0)
+20. public/char-human-anims.glb — animações do humano (Mixamo)
+21. public/char-barbarian.glb — Bárbaro (opção extra)
+22. public/char-mage.glb — Mago (opção extra)
+23. public/weapon-rifle-m416.glb — M416 3D
+24. public/weapon-rifle-akm.glb — AKM 3D
+25. public/weapon-sniper-awm.glb — AWM 3D
+26. public/weapon-shotgun-spas12.glb — SPAS-12 3D
+27. public/weapon-smg-vector.glb — Vector 3D
+28. public/weapon-pistol-p18c.glb — P18C 3D
+29. public/vehicle-sedan.glb — sedan novo
+30. public/vehicle-suv.glb — SUV novo
+31. public/vehicle-pickup.glb — Caminhonete (novo tipo)
+32. public/vehicle-sport.glb — Esportivo GT (novo tipo)
+33. public/Textures/colormap.png — OBRIGATÓRIO (sem ele os carros ficam brancos)
+
+NÃO subir: o trabalho de animações (hidden_files/animacoes-melhores/
+— ainda sem verificação, entra depois como arquivo único se for
+aprovado). O personagem padrão continua o Rogue — o Gilberto ainda
+não escolheu na prévia; trocar depois é uma linha só.

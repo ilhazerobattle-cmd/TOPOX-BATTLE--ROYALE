@@ -1,0 +1,333 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #090c10;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+}
+
+.font-display {
+  font-family: "Chakra Petch", sans-serif;
+}
+
+.font-mono-hud {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom thin scrollbars for lobby drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 20, 26, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.35);
+  border-radius: 3px;
+}
+
+/* Custom Free Fire-inspired Kill System Animations */
+@keyframes kill-emblem-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.05) translateY(-10px) rotate(-6deg);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(0.92) translateY(2px) rotate(1.5deg);
+  }
+  44% {
+    transform: scale(1.06) translateY(0) rotate(0deg);
+  }
+  58% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.86) translateY(-12px);
+  }
+}
+
+@keyframes kill-ring-burst {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.35) rotate(45deg);
+  }
+  55% {
+    opacity: 0.45;
+    transform: scale(1.7) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.35) rotate(45deg);
+  }
+}
+
+@keyframes kill-wing-left {
+  0% {
+    opacity: 0;
+    transform: translateX(22px) scaleX(0.25);
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(-2px) scaleX(1.05);
+  }
+  60% {
+    transform: translateX(0) scaleX(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+}
+
+@keyframes kill-wing-right {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px) scaleX(0.25);
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(2px) scaleX(1.05);
+  }
+  60% {
+    transform: translateX(0) scaleX(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+}
+
+@keyframes kill-ribbon-open {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.35) translateY(6px);
+  }
+  22% {
+    opacity: 1;
+    transform: scaleX(1.03) translateY(0);
+  }
+  34% {
+    transform: scaleX(1) translateY(0);
+  }
+  86% {
+    opacity: 1;
+    transform: scaleX(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.92) translateY(-8px);
+  }
+}
+
+@keyframes kill-shine-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  55% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes kill-shard-fly {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--shard-angle, 0deg)) translateY(-10px) scaleY(0.5);
+  }
+  45% {
+    opacity: 0.95;
+    transform: rotate(var(--shard-angle, 0deg)) translateY(calc(var(--shard-dist, 46px) * -0.78)) scaleY(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--shard-angle, 0deg)) translateY(calc(var(--shard-dist, 46px) * -1.2)) scaleY(0.25);
+  }
+}
+
+@keyframes kill-edge-flash {
+  0% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes damage-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.35), -78%) scale(1.14);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.65), -110%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), -195%) scale(0.86);
+  }
+}
+
+@keyframes damage-float-crit {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.65) rotate(-5deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.3), -92%) scale(1.42) rotate(2deg);
+  }
+  36% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.6), -128%) scale(1.08) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), -225%) scale(0.92);
+  }
+}
+
+@keyframes killfeed-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(28px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-kill-emblem {
+  animation: kill-emblem-slam 3.2s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.animate-kill-ring {
+  animation: kill-ring-burst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-kill-wing-l {
+  animation: kill-wing-left 0.48s cubic-bezier(0.2, 1.3, 0.35, 1) forwards;
+}
+
+.animate-kill-wing-r {
+  animation: kill-wing-right 0.48s cubic-bezier(0.2, 1.3, 0.35, 1) forwards;
+}
+
+.animate-kill-ribbon {
+  animation: kill-ribbon-open 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-kill-shine {
+  animation: kill-shine-sweep 1.25s ease-out 0.14s forwards;
+}
+
+.animate-kill-shard {
+  animation: kill-shard-fly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-kill-edge {
+  animation: kill-edge-flash 0.48s ease-out forwards;
+}
+
+.animate-dmg-float {
+  animation: damage-float 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dmg-crit {
+  animation: damage-float-crit 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-killfeed-in {
+  animation: killfeed-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.clip-ff-ribbon {
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+}
+
+.clip-ff-feed {
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+/* Original TOPOX Valkyrie Visor HUD Geometry */
+.clip-hud-chamfer {
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+
+.clip-hud-chamfer-sm {
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
+
+.clip-hud-radar {
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+}
+
+.clip-hud-slant-r {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.clip-hud-slant-l {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 14px);
+}
+
+.clip-hud-topbar {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
+}
+
+.clip-hud-hex {
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
+.clip-hud-oct {
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kill-emblem,
+  .animate-kill-ring,
+  .animate-kill-wing-l,
+  .animate-kill-wing-r,
+  .animate-kill-ribbon,
+  .animate-kill-shine,
+  .animate-kill-shard,
+  .animate-kill-edge,
+  .animate-dmg-float,
+  .animate-dmg-crit,
+  .animate-killfeed-in {
+    animation-duration: 0.01ms !important;
+  }
+}
