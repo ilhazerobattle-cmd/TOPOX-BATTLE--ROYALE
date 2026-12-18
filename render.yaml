@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: topox-battle-royale
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    autoDeploy: true
